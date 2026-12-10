@@ -28,7 +28,7 @@ namespace FitCR
             this.LblContrasena = new Label();
             this.TxtContrasena = new TextBox();
             this.LblFecha = new Label();
-            this.TxtFecha = new TextBox();
+            this.DtpFecha = new DateTimePicker();
             this.LblPeso = new Label();
             this.TxtPeso = new TextBox();
             this.LblAltura = new Label();
@@ -57,8 +57,11 @@ namespace FitCR
             this.CrearCaja(this.TxtContrasena, 284, 5);
             this.TxtContrasena.UseSystemPasswordChar = true;
             this.CrearEtiqueta(this.LblFecha, "Fecha de nacimiento (aaaa-mm-dd)", 316);
-            this.CrearCaja(this.TxtFecha, 336, 6);
-            this.TxtFecha.PlaceholderText = "1998-04-02";
+            this.DtpFecha.Format = DateTimePickerFormat.Custom;
+            this.DtpFecha.CustomFormat = "yyyy-MM-dd";
+            this.DtpFecha.Location = new Point(24, 336);
+            this.DtpFecha.Size = new Size(376, 23);
+            this.DtpFecha.TabIndex = 6;
             this.CrearEtiqueta(this.LblPeso, "Peso en kilogramos (0 si no aplica)", 368);
             this.CrearCaja(this.TxtPeso, 388, 7);
             this.TxtPeso.PlaceholderText = "0";
@@ -107,7 +110,7 @@ namespace FitCR
             this.Controls.Add(this.LblContrasena);
             this.Controls.Add(this.TxtContrasena);
             this.Controls.Add(this.LblFecha);
-            this.Controls.Add(this.TxtFecha);
+            this.Controls.Add(this.DtpFecha);
             this.Controls.Add(this.LblPeso);
             this.Controls.Add(this.TxtPeso);
             this.Controls.Add(this.LblAltura);
@@ -151,7 +154,7 @@ namespace FitCR
         private Label LblContrasena;
         private TextBox TxtContrasena;
         private Label LblFecha;
-        private TextBox TxtFecha;
+        private DateTimePicker DtpFecha;
         private Label LblPeso;
         private TextBox TxtPeso;
         private Label LblAltura;

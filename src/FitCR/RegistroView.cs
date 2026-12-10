@@ -1,5 +1,6 @@
 using FitCRController;
 using System.ComponentModel;
+using System.Globalization;
 
 namespace FitCR
 {
@@ -32,7 +33,7 @@ namespace FitCR
                 this.TxtCorreo.Text,
                 this.TxtUsuario.Text,
                 this.TxtContrasena.Text,
-                this.TxtFecha.Text,
+                this.DtpFecha.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 this.TxtPeso.Text,
                 this.TxtAltura.Text);
 
