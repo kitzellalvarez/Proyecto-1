@@ -1,5 +1,6 @@
 using FitCRController;
 using FitCRModels;
+using FitCRModels.Enums;
 
 namespace FitCR
 {
@@ -50,12 +51,35 @@ namespace FitCR
             this.LblDetalle.Text = $"{actual.Nombre} {actual.Apellidos}{Environment.NewLine}" +
                 $"{actual.NombreUsuario}{Environment.NewLine}" +
                 $"{actual.DescribirRol()}";
+            if (actual.Rol == Rol.Administrador)
+            {
+                this.BtnPerfil.Visible = false;
+                this.BtnEntrenadores.Visible = false;
+                this.BtnNuevaRutina.Visible = false;
+                this.BtnClase.Visible = false;
+                this.BtnMiProgreso.Visible = false;
+                this.BtnVisita.Visible = false;
+                this.BtnMedicion.Visible = false;
+                this.BtnMeta.Visible = false;
+                this.BtnInsignias.Visible = false;
+                this.BtnConsultaClases.Visible = false;
+                this.BtnAvisos.Visible = false;
+                this.BtnMisRutinas.Visible = false;
+                this.BtnHistorialPeso.Visible = false;
+                this.BtnEstadisticas.Visible = false;
+                this.Colocar(this.BtnSalir, 24, 136, 320);
+                this.ClientSize = new Size(368, 190);
+                return;
+            }
+
             this.LblTitulo.Location = new Point(24, 12);
             this.LblBienvenida.Location = new Point(24, 48);
             this.LblDetalle.Location = new Point(24, 78);
-            var esEntrenador = actual is Entrenador;
-            this.BtnNuevaRutina.Visible = esEntrenador;
-            this.BtnClase.Visible = esEntrenador;
+            var entrenador = actual as Entrenador;
+            var esEntrenador = entrenador != null;
+            var esPersonal = entrenador != null && entrenador.Tipo == TipoEntrenador.Personal;
+            this.BtnNuevaRutina.Visible = esPersonal;
+            this.BtnClase.Visible = esEntrenador && !esPersonal;
             this.BtnMiProgreso.Visible = !esEntrenador;
             this.BtnVisita.Visible = !esEntrenador;
             this.BtnMedicion.Visible = !esEntrenador;
@@ -70,11 +94,10 @@ namespace FitCR
             {
                 this.Colocar(this.BtnPerfil, 24, 136, 320);
                 this.Colocar(this.BtnEntrenadores, 24, 176, 320);
-                this.Colocar(this.BtnNuevaRutina, 24, 216, 320);
-                this.Colocar(this.BtnClase, 24, 256, 320);
-                this.Colocar(this.BtnAvisos, 24, 296, 320);
-                this.Colocar(this.BtnSalir, 24, 336, 320);
-                this.ClientSize = new Size(368, 390);
+                this.Colocar(esPersonal ? this.BtnNuevaRutina : this.BtnClase, 24, 216, 320);
+                this.Colocar(this.BtnAvisos, 24, 256, 320);
+                this.Colocar(this.BtnSalir, 24, 296, 320);
+                this.ClientSize = new Size(368, 350);
                 return;
             }
 
