@@ -1,5 +1,6 @@
 using System.Globalization;
 using FitCRModels;
+using FitCRModels.Enums;
 
 namespace FitCRController
 {
@@ -34,7 +35,7 @@ namespace FitCRController
         {
             var resultado = new List<MedicionFisica>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return resultado;
             }
@@ -135,7 +136,7 @@ namespace FitCRController
         public bool Registrar(string fecha, string peso, string altura, string grasa, string musculatura)
         {
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 this.Mensaje = "Solo un usuario básico puede registrar su medición.";
                 return false;

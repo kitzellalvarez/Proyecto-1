@@ -1,5 +1,6 @@
 using System.Globalization;
 using FitCRModels;
+using FitCRModels.Enums;
 
 namespace FitCRController
 {
@@ -52,7 +53,7 @@ namespace FitCRController
         {
             var resultado = new List<ProgresoEjercicio>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return resultado;
             }
@@ -152,9 +153,11 @@ namespace FitCRController
         public bool Registrar(string idEjercicio, string fecha, string peso, string repeticiones)
         {
             var entrenador = this.InformationService.UsuarioActual as Entrenador;
-            if (entrenador == null)
+            if (entrenador == null || entrenador.Tipo != TipoEntrenador.Personal)
             {
-                this.Mensaje = "Solo un entrenador puede anotar el progreso.";
+                this.Mensaje = entrenador == null
+                    ? "Solo un entrenador puede anotar el progreso."
+                    : "Solo un entrenador personal puede anotar el progreso.";
                 return false;
             }
 

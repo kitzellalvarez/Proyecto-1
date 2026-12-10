@@ -1,5 +1,6 @@
 using System.Globalization;
 using FitCRModels;
+using FitCRModels.Enums;
 
 namespace FitCRController
 {
@@ -56,7 +57,7 @@ namespace FitCRController
         {
             var resultado = new List<VisitaGimnasio>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return resultado;
             }
@@ -135,7 +136,7 @@ namespace FitCRController
             this.Ranking = new List<Usuario>();
             this.RankingAusentes = new List<Usuario>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 this.Mensaje = "Solo un usuario básico puede ver esta estadística.";
                 return false;
@@ -176,7 +177,7 @@ namespace FitCRController
             var personas = new List<Usuario>();
             foreach (var usuario in this.InformationService.Usuarios)
             {
-                if (usuario is Entrenador)
+                if (usuario.Rol != Rol.Basico)
                 {
                     continue;
                 }
@@ -248,7 +249,7 @@ namespace FitCRController
         public bool Registrar(string fecha)
         {
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 this.Mensaje = "Solo un usuario básico puede registrar su visita.";
                 return false;

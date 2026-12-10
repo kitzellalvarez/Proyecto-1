@@ -35,7 +35,7 @@ namespace FitCRController
         {
             var resultado = new List<Objetivo>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return resultado;
             }
@@ -278,7 +278,7 @@ namespace FitCRController
         public bool Registrar(string tipo, string valor, string fechaInicio, string fechaFin)
         {
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 this.Mensaje = "Solo un usuario básico puede registrar su meta.";
                 return false;

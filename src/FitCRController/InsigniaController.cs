@@ -29,7 +29,7 @@ namespace FitCRController
         {
             var resultado = new List<Insignia>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return resultado;
             }
@@ -53,7 +53,7 @@ namespace FitCRController
         {
             var nuevas = new List<string>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return nuevas;
             }
@@ -104,7 +104,7 @@ namespace FitCRController
         {
             var nuevas = new List<string>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return nuevas;
             }
@@ -140,7 +140,7 @@ namespace FitCRController
         {
             var nuevas = new List<string>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return nuevas;
             }
@@ -176,7 +176,7 @@ namespace FitCRController
         {
             var nuevas = new List<string>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return nuevas;
             }
@@ -242,7 +242,7 @@ namespace FitCRController
             var personas = new List<Usuario>();
             foreach (var usuario in this.InformationService.Usuarios)
             {
-                if (usuario is Entrenador)
+                if (usuario.Rol != Rol.Basico)
                 {
                     continue;
                 }
