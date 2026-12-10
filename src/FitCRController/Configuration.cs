@@ -61,6 +61,16 @@ namespace FitCRController
         /// </summary>
         public static string RutaNotificaciones => Path.Combine(DirectorioFiles(), "notificaciones.csv");
 
+        /// <summary>
+        /// Ruta reservada para las mensualidades. No hay CSV: el dato vive solo en la base.
+        /// </summary>
+        public static string RutaMensualidades => Path.Combine(DirectorioFiles(), "mensualidades.csv");
+
+        /// <summary>
+        /// Ruta reservada para las facturas. No hay CSV: el dato vive solo en la base.
+        /// </summary>
+        public static string RutaFacturas => Path.Combine(DirectorioFiles(), "facturas.csv");
+
         private static string DirectorioFiles()
         {
             var directorio = new DirectoryInfo(AppContext.BaseDirectory);
