@@ -5,7 +5,7 @@ namespace FitCRController
 {
     /// <summary>
     /// Guarda en memoria los datos que las ventanas necesitan compartir.
-    /// Conserva los usuarios, los entrenadores, las rutinas, los ejercicios, el progreso, las visitas, las mediciones, las metas, las insignias, las clases, los avisos y la persona que inició sesión.
+    /// Conserva los usuarios, los entrenadores, las rutinas, los ejercicios, el progreso, las visitas, las mediciones, las metas, las insignias, las clases, los avisos, las mensualidades, las facturas y la persona que inició sesión.
     /// </summary>
     public class InformationService
     {
@@ -65,10 +65,20 @@ namespace FitCRController
         public const string EncabezadoNotificaciones = "id,idUsuario,tipo,fecha,mensaje";
 
         /// <summary>
+        /// Encabezado reservado para las mensualidades. El lector de SQLite no lo usa.
+        /// </summary>
+        public const string EncabezadoMensualidades = "id,idUsuario,fechaCobro,monto,estado,fechaPago";
+
+        /// <summary>
+        /// Encabezado reservado para las facturas. El lector de SQLite no lo usa.
+        /// </summary>
+        public const string EncabezadoFacturas = "id,idMensualidad,numero,fechaEmision,monto,detalle";
+
+        /// <summary>
         /// Carga los usuarios y los entrenadores.
         /// Si un archivo falla, su lista queda vacía y el texto queda en MensajeError.
         /// </summary>
-        public InformationService(IDataHandler<Usuario> usuariosHandler, string rutaUsuarios, IDataHandler<Entrenador> entrenadoresHandler, string rutaEntrenadores, IDataHandler<Rutina> rutinasHandler, string rutaRutinas, IDataHandler<Ejercicio> ejerciciosHandler, string rutaEjercicios, IDataHandler<ProgresoEjercicio> progresosHandler, string rutaProgresos, IDataHandler<VisitaGimnasio> visitasHandler, string rutaVisitas, IDataHandler<MedicionFisica> medicionesHandler, string rutaMediciones, IDataHandler<Objetivo> objetivosHandler, string rutaObjetivos, IDataHandler<Insignia> insigniasHandler, string rutaInsignias, IDataHandler<ClaseGimnasio> clasesHandler, string rutaClases, IDataHandler<Notificacion> notificacionesHandler, string rutaNotificaciones)
+        public InformationService(IDataHandler<Usuario> usuariosHandler, string rutaUsuarios, IDataHandler<Entrenador> entrenadoresHandler, string rutaEntrenadores, IDataHandler<Rutina> rutinasHandler, string rutaRutinas, IDataHandler<Ejercicio> ejerciciosHandler, string rutaEjercicios, IDataHandler<ProgresoEjercicio> progresosHandler, string rutaProgresos, IDataHandler<VisitaGimnasio> visitasHandler, string rutaVisitas, IDataHandler<MedicionFisica> medicionesHandler, string rutaMediciones, IDataHandler<Objetivo> objetivosHandler, string rutaObjetivos, IDataHandler<Insignia> insigniasHandler, string rutaInsignias, IDataHandler<ClaseGimnasio> clasesHandler, string rutaClases, IDataHandler<Notificacion> notificacionesHandler, string rutaNotificaciones, IDataHandler<Mensualidad> mensualidadesHandler, string rutaMensualidades, IDataHandler<Factura> facturasHandler, string rutaFacturas)
         {
             this.UsuariosHandler = usuariosHandler;
             this.RutaUsuarios = rutaUsuarios;
@@ -92,6 +102,10 @@ namespace FitCRController
             this.RutaClases = rutaClases;
             this.NotificacionesHandler = notificacionesHandler;
             this.RutaNotificaciones = rutaNotificaciones;
+            this.MensualidadesHandler = mensualidadesHandler;
+            this.RutaMensualidades = rutaMensualidades;
+            this.FacturasHandler = facturasHandler;
+            this.RutaFacturas = rutaFacturas;
             this.MensajeError = string.Empty;
 
             try
@@ -228,6 +242,32 @@ namespace FitCRController
             catch (Exception ex)
             {
                 this.Notificaciones = new List<Notificacion>();
+                if (this.MensajeError == string.Empty)
+                {
+                    this.MensajeError = ex.Message;
+                }
+            }
+
+            try
+            {
+                this.Mensualidades = this.MensualidadesHandler.LoadData(rutaMensualidades);
+            }
+            catch (Exception ex)
+            {
+                this.Mensualidades = new List<Mensualidad>();
+                if (this.MensajeError == string.Empty)
+                {
+                    this.MensajeError = ex.Message;
+                }
+            }
+
+            try
+            {
+                this.Facturas = this.FacturasHandler.LoadData(rutaFacturas);
+            }
+            catch (Exception ex)
+            {
+                this.Facturas = new List<Factura>();
                 if (this.MensajeError == string.Empty)
                 {
                     this.MensajeError = ex.Message;
@@ -401,6 +441,36 @@ namespace FitCRController
         public List<Notificacion> Notificaciones { get; set; }
 
         /// <summary>
+        /// Lector y escritor de las mensualidades.
+        /// </summary>
+        public IDataHandler<Mensualidad> MensualidadesHandler { get; set; }
+
+        /// <summary>
+        /// Ruta reservada de las mensualidades. La base no la usa.
+        /// </summary>
+        public string RutaMensualidades { get; set; }
+
+        /// <summary>
+        /// Mensualidades cargadas desde la base.
+        /// </summary>
+        public List<Mensualidad> Mensualidades { get; set; }
+
+        /// <summary>
+        /// Lector y escritor de las facturas.
+        /// </summary>
+        public IDataHandler<Factura> FacturasHandler { get; set; }
+
+        /// <summary>
+        /// Ruta reservada de las facturas. La base no la usa.
+        /// </summary>
+        public string RutaFacturas { get; set; }
+
+        /// <summary>
+        /// Facturas cargadas desde la base.
+        /// </summary>
+        public List<Factura> Facturas { get; set; }
+
+        /// <summary>
         /// Persona que inició sesión. Está vacía hasta que el ingreso sea correcto.
         /// </summary>
         public Usuario? UsuarioActual { get; set; }
@@ -496,6 +566,22 @@ namespace FitCRController
         public bool GuardarNotificaciones()
         {
             return this.NotificacionesHandler.SaveData(this.RutaNotificaciones, EncabezadoNotificaciones, this.Notificaciones);
+        }
+
+        /// <summary>
+        /// Escribe la lista actual de mensualidades en la base.
+        /// </summary>
+        public bool GuardarMensualidades()
+        {
+            return this.MensualidadesHandler.SaveData(this.RutaMensualidades, EncabezadoMensualidades, this.Mensualidades);
+        }
+
+        /// <summary>
+        /// Escribe la lista actual de facturas en la base.
+        /// </summary>
+        public bool GuardarFacturas()
+        {
+            return this.FacturasHandler.SaveData(this.RutaFacturas, EncabezadoFacturas, this.Facturas);
         }
     }
 }
