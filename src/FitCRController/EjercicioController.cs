@@ -1,10 +1,11 @@
 using System.Globalization;
 using FitCRModels;
+using FitCRModels.Enums;
 
 namespace FitCRController
 {
     /// <summary>
-    /// Agrega ejercicios a una rutina del entrenador que inició sesión.
+    /// Agrega y actualiza ejercicios de una rutina del entrenador que inició sesión.
     /// </summary>
     public class EjercicioController
     {
@@ -50,9 +51,11 @@ namespace FitCRController
         public bool Registrar(string idRutina, string nombre, string series, string repeticiones, string pesoRecomendado)
         {
             var entrenador = this.InformationService.UsuarioActual as Entrenador;
-            if (entrenador == null)
+            if (entrenador == null || entrenador.Tipo != TipoEntrenador.Personal)
             {
-                this.Mensaje = "Solo un entrenador puede agregar ejercicios.";
+                this.Mensaje = entrenador == null
+                    ? "Solo un entrenador puede agregar ejercicios."
+                    : "Solo un entrenador personal puede agregar ejercicios.";
                 return false;
             }
 
@@ -62,30 +65,110 @@ namespace FitCRController
                 return false;
             }
 
-            nombre = nombre.Trim();
+            if (!this.Preparar(nombre, series, repeticiones, pesoRecomendado, out var nombreLimpio, out var cantidadSeries, out var cantidadRepeticiones, out var pesoTexto))
+            {
+                return false;
+            }
+
+            var nuevo = new Ejercicio(this.SiguienteId(), idRutina, nombreLimpio, cantidadSeries.ToString(CultureInfo.InvariantCulture), cantidadRepeticiones.ToString(CultureInfo.InvariantCulture), pesoTexto);
+            this.InformationService.Ejercicios.Add(nuevo);
+
+            if (!this.InformationService.GuardarEjercicios())
+            {
+                this.InformationService.Ejercicios.Remove(nuevo);
+                this.Mensaje = "No se pudo guardar el ejercicio.";
+                return false;
+            }
+
+            this.Mensaje = "Ejercicio agregado.";
+            return true;
+        }
+
+        /// <summary>
+        /// Actualiza el nombre, las series, las repeticiones y el peso de un ejercicio existente.
+        /// </summary>
+        public bool Actualizar(string idEjercicio, string nombre, string series, string repeticiones, string pesoRecomendado)
+        {
+            var entrenador = this.InformationService.UsuarioActual as Entrenador;
+            if (entrenador == null || entrenador.Tipo != TipoEntrenador.Personal)
+            {
+                this.Mensaje = entrenador == null
+                    ? "Solo un entrenador puede agregar ejercicios."
+                    : "Solo un entrenador personal puede agregar ejercicios.";
+                return false;
+            }
+
+            Ejercicio? ejercicio = null;
+            foreach (var actual in this.InformationService.Ejercicios)
+            {
+                if (actual.Id == idEjercicio)
+                {
+                    ejercicio = actual;
+                    break;
+                }
+            }
+
+            if (ejercicio == null || !this.RutinaDelEntrenador(ejercicio.IdRutina, entrenador.Id))
+            {
+                this.Mensaje = "Selecciona un ejercicio.";
+                return false;
+            }
+
+            if (!this.Preparar(nombre, series, repeticiones, pesoRecomendado, out var nombreLimpio, out var cantidadSeries, out var cantidadRepeticiones, out var pesoTexto))
+            {
+                return false;
+            }
+
+            var nombreAnterior = ejercicio.Nombre;
+            var seriesAnteriores = ejercicio.Series;
+            var repeticionesAnteriores = ejercicio.Repeticiones;
+            var pesoAnterior = ejercicio.PesoRecomendado;
+            ejercicio.Nombre = nombreLimpio;
+            ejercicio.Series = cantidadSeries;
+            ejercicio.Repeticiones = cantidadRepeticiones;
+            ejercicio.PesoRecomendado = double.Parse(pesoTexto, CultureInfo.InvariantCulture);
+            if (!this.InformationService.GuardarEjercicios())
+            {
+                ejercicio.Nombre = nombreAnterior;
+                ejercicio.Series = seriesAnteriores;
+                ejercicio.Repeticiones = repeticionesAnteriores;
+                ejercicio.PesoRecomendado = pesoAnterior;
+                this.Mensaje = "No se pudo guardar el ejercicio.";
+                return false;
+            }
+
+            this.Mensaje = "Ejercicio actualizado.";
+            return true;
+        }
+
+        private bool Preparar(string nombre, string series, string repeticiones, string pesoRecomendado, out string nombreLimpio, out int cantidadSeries, out int cantidadRepeticiones, out string pesoTexto)
+        {
+            nombreLimpio = nombre.Trim();
             series = series.Trim();
             repeticiones = repeticiones.Trim();
-            var pesoTexto = pesoRecomendado.Trim().Replace(',', '.');
+            pesoTexto = pesoRecomendado.Trim().Replace(',', '.');
+            cantidadSeries = 0;
+            cantidadRepeticiones = 0;
 
-            if (nombre == string.Empty || series == string.Empty || repeticiones == string.Empty || pesoTexto == string.Empty)
+            if (nombreLimpio == string.Empty || series == string.Empty || repeticiones == string.Empty || pesoTexto == string.Empty)
             {
                 this.Mensaje = "Completa el nombre, las series, las repeticiones y el peso.";
                 return false;
             }
 
-            if (nombre.Contains(','))
+            if (nombreLimpio.Contains(','))
             {
                 this.Mensaje = "El nombre no puede incluir comas.";
                 return false;
             }
 
-            if (!int.TryParse(series, out var cantidadSeries) || cantidadSeries <= 0)
+            if (!int.TryParse(series, out cantidadSeries) || cantidadSeries <= 0)
             {
                 this.Mensaje = "Las series deben ser un número entero mayor que cero.";
                 return false;
             }
 
-            if (!int.TryParse(repeticiones, out var cantidadRepeticiones) || cantidadRepeticiones <= 0)
+            if (!int.TryParse(repeticiones, out cantidadRepeticiones) || cantidadRepeticiones <= 0)
             {
                 this.Mensaje = "Las repeticiones deben ser un número entero mayor que cero.";
                 return false;
@@ -97,17 +180,7 @@ namespace FitCRController
                 return false;
             }
 
-            var nuevo = new Ejercicio(this.SiguienteId(), idRutina, nombre, cantidadSeries.ToString(CultureInfo.InvariantCulture), cantidadRepeticiones.ToString(CultureInfo.InvariantCulture), pesoTexto);
-            this.InformationService.Ejercicios.Add(nuevo);
-
-            if (!this.InformationService.GuardarEjercicios())
-            {
-                this.InformationService.Ejercicios.Remove(nuevo);
-                this.Mensaje = "No se pudo guardar el ejercicio.";
-                return false;
-            }
-
-            this.Mensaje = "Ejercicio agregado.";
+            pesoTexto = peso.ToString(CultureInfo.InvariantCulture);
             return true;
         }
 
