@@ -18,7 +18,7 @@ namespace FitCR
         {
             this.LblTitulo = new Label();
             this.LblFecha = new Label();
-            this.TxtFecha = new TextBox();
+            this.DtpFecha = new DateTimePicker();
             this.BtnRegistrar = new Button();
             this.LblSemana = new Label();
             this.LblVacio = new Label();
@@ -38,11 +38,12 @@ namespace FitCR
             this.LblFecha.Name = "LblFecha";
             this.LblFecha.Text = "Fecha (aaaa-mm-dd)";
 
-            this.TxtFecha.Location = new Point(24, 78);
-            this.TxtFecha.Name = "TxtFecha";
-            this.TxtFecha.PlaceholderText = "2026-11-16";
-            this.TxtFecha.Size = new Size(200, 23);
-            this.TxtFecha.TabIndex = 0;
+            this.DtpFecha.Format = DateTimePickerFormat.Custom;
+            this.DtpFecha.CustomFormat = "yyyy-MM-dd";
+            this.DtpFecha.Location = new Point(24, 78);
+            this.DtpFecha.Name = "DtpFecha";
+            this.DtpFecha.Size = new Size(200, 23);
+            this.DtpFecha.TabIndex = 0;
 
             this.BtnRegistrar.Location = new Point(24, 116);
             this.BtnRegistrar.Name = "BtnRegistrar";
@@ -87,7 +88,7 @@ namespace FitCR
             this.ClientSize = new Size(370, 448);
             this.Controls.Add(this.LblTitulo);
             this.Controls.Add(this.LblFecha);
-            this.Controls.Add(this.TxtFecha);
+            this.Controls.Add(this.DtpFecha);
             this.Controls.Add(this.BtnRegistrar);
             this.Controls.Add(this.LblSemana);
             this.Controls.Add(this.LblVacio);
@@ -105,7 +106,7 @@ namespace FitCR
 
         private Label LblTitulo;
         private Label LblFecha;
-        private TextBox TxtFecha;
+        private DateTimePicker DtpFecha;
         private Button BtnRegistrar;
         private Label LblSemana;
         private Label LblVacio;

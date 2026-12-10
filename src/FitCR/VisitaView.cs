@@ -1,5 +1,6 @@
 using FitCRController;
 using System.ComponentModel;
+using System.Globalization;
 
 namespace FitCR
 {
@@ -45,11 +46,11 @@ namespace FitCR
 
         private void BtnRegistrar_Click(object? sender, EventArgs e)
         {
-            var registrada = this.VisitaController.Registrar(this.TxtFecha.Text);
+            var registrada = this.VisitaController.Registrar(this.DtpFecha.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             MessageBox.Show(this.VisitaController.Mensaje, "Fit.CR");
             if (registrada)
             {
-                this.TxtFecha.Clear();
+                this.DtpFecha.Value = DateTime.Today;
                 this.CargarTabla();
             }
         }
