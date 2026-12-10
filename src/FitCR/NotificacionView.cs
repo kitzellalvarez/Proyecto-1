@@ -27,6 +27,7 @@ namespace FitCR
             this.NotificacionController.AsegurarAvisosDeRutinasPorVencer();
             this.NotificacionController.AsegurarAvisosDeMedicionesProximas();
             this.NotificacionController.AsegurarAvisoDeDescanso();
+            this.NotificacionController.AsegurarAvisoDeMensualidad();
             this.CargarTabla();
         }
 
