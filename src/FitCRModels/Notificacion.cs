@@ -87,6 +87,11 @@ namespace FitCRModels
                 return "Rutina por vencer";
             }
 
+            if (this.Tipo == TipoNotificacion.MensualidadProxima)
+            {
+                return "Mensualidad próxima";
+            }
+
             return "Medición próxima";
         }
 

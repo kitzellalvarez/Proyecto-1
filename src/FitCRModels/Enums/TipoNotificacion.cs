@@ -33,6 +33,11 @@ namespace FitCRModels.Enums
         /// <summary>
         /// Aviso al entrenador: se acerca una medición.
         /// </summary>
-        MedicionProxima = 5
+        MedicionProxima = 5,
+
+        /// <summary>
+        /// Aviso al usuario: se acerca el cobro de la mensualidad.
+        /// </summary>
+        MensualidadProxima = 6
     }
 }
