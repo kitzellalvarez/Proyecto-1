@@ -1,7 +1,7 @@
 namespace FitCRModels.Enums
 {
     /// <summary>
-    /// Define los dos roles que pueden ingresar a Fit.CR.
+    /// Define los roles que pueden ingresar a Fit.CR.
     /// </summary>
     public enum Rol
     {
@@ -14,6 +14,12 @@ namespace FitCRModels.Enums
         /// <summary>
         /// Entrenador del gimnasio.
         /// </summary>
-        Entrenador = 1
+        Entrenador = 1,
+
+        /// <summary>
+        /// Administrador del gimnasio.
+        /// Se encarga de los pagos y del mantenimiento de usuarios.
+        /// </summary>
+        Administrador = 2
     }
 }
