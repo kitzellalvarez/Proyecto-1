@@ -69,13 +69,15 @@ namespace FitCRController
         }
 
         /// <summary>
-        /// Devuelve las últimas cinco rutinas de la persona que inició sesión.
+        /// Devuelve hasta cinco rutinas de la persona que inició sesión.
+        /// Quedan primero las que empezaron más recientemente.
+        /// Si dos empiezan el mismo día, queda primero la que termina después.
         /// </summary>
         public List<Rutina> ObtenerDelUsuarioActual()
         {
             var resultado = new List<Rutina>();
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return resultado;
             }
@@ -88,12 +90,42 @@ namespace FitCRController
                 }
             }
 
+            for (var i = 0; i < resultado.Count; i++)
+            {
+                for (var j = i + 1; j < resultado.Count; j++)
+                {
+                    if (this.VaAntes(resultado[j], resultado[i]))
+                    {
+                        var temporal = resultado[i];
+                        resultado[i] = resultado[j];
+                        resultado[j] = temporal;
+                    }
+                }
+            }
+
             while (resultado.Count > 5)
             {
-                resultado.RemoveAt(0);
+                resultado.RemoveAt(resultado.Count - 1);
             }
 
             return resultado;
+        }
+
+        private bool VaAntes(Rutina primera, Rutina segunda)
+        {
+            if (primera.FechaInicio.Date != segunda.FechaInicio.Date)
+            {
+                return primera.FechaInicio.Date > segunda.FechaInicio.Date;
+            }
+
+            if (primera.FechaFin.Date != segunda.FechaFin.Date)
+            {
+                return primera.FechaFin.Date > segunda.FechaFin.Date;
+            }
+
+            int.TryParse(primera.Id, out var idPrimera);
+            int.TryParse(segunda.Id, out var idSegunda);
+            return idPrimera > idSegunda;
         }
 
         /// <summary>
@@ -119,9 +151,11 @@ namespace FitCRController
         public bool Registrar(string nombre, string idUsuario, string fechaInicio, string fechaFin)
         {
             var entrenador = this.InformationService.UsuarioActual as Entrenador;
-            if (entrenador == null)
+            if (entrenador == null || entrenador.Tipo != TipoEntrenador.Personal)
             {
-                this.Mensaje = "Solo un entrenador puede crear rutinas.";
+                this.Mensaje = entrenador == null
+                    ? "Solo un entrenador puede crear rutinas."
+                    : "Solo un entrenador personal puede crear rutinas.";
                 return false;
             }
 
@@ -183,9 +217,11 @@ namespace FitCRController
         public bool Actualizar(string idRutina, string nombre, string fechaInicio, string fechaFin)
         {
             var entrenador = this.InformationService.UsuarioActual as Entrenador;
-            if (entrenador == null)
+            if (entrenador == null || entrenador.Tipo != TipoEntrenador.Personal)
             {
-                this.Mensaje = "Solo un entrenador puede modificar rutinas.";
+                this.Mensaje = entrenador == null
+                    ? "Solo un entrenador puede modificar rutinas."
+                    : "Solo un entrenador personal puede modificar rutinas.";
                 return false;
             }
 
@@ -250,9 +286,11 @@ namespace FitCRController
         public bool Eliminar(string idRutina)
         {
             var entrenador = this.InformationService.UsuarioActual as Entrenador;
-            if (entrenador == null)
+            if (entrenador == null || entrenador.Tipo != TipoEntrenador.Personal)
             {
-                this.Mensaje = "Solo un entrenador puede eliminar rutinas.";
+                this.Mensaje = entrenador == null
+                    ? "Solo un entrenador puede eliminar rutinas."
+                    : "Solo un entrenador personal puede eliminar rutinas.";
                 return false;
             }
 
@@ -295,7 +333,9 @@ namespace FitCRController
                 this.InformationService.Progresos.Remove(progreso);
             }
 
-            if (!this.InformationService.GuardarRutinas() || !this.InformationService.GuardarEjercicios() || !this.InformationService.GuardarProgresos())
+            // El progreso y los ejercicios se guardan antes que la rutina.
+            // La base no permite borrar una rutina que todavía tiene ejercicios.
+            if (!this.InformationService.GuardarProgresos() || !this.InformationService.GuardarEjercicios() || !this.InformationService.GuardarRutinas())
             {
                 this.InformationService.Rutinas.Add(rutina);
                 foreach (var ejercicio in ejercicios)
