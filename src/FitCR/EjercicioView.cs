@@ -11,6 +11,8 @@ namespace FitCR
     {
         private Rutina Rutina { get; set; }
 
+        private Button BtnActualizar { get; set; } = null!;
+
         /// <summary>
         /// Controlador que valida y guarda el ejercicio.
         /// </summary>
@@ -27,6 +29,15 @@ namespace FitCR
             InitializeComponent();
             this.LblTitulo.Text = "Ejercicios de " + rutina.Nombre;
             this.BtnAgregar.Click += this.BtnAgregar_Click;
+            this.BtnActualizar = new Button
+            {
+                Text = "Actualizar",
+                Location = new Point(200, 172),
+                Size = new Size(160, 36)
+            };
+            this.Controls.Add(this.BtnActualizar);
+            this.BtnActualizar.Click += this.BtnActualizar_Click;
+            this.GrdEjercicios.SelectionChanged += this.GrdEjercicios_SelectionChanged;
             this.BtnProgreso.Click += this.BtnProgreso_Click;
             this.BtnCerrar.Click += this.BtnCerrar_Click;
             this.CargarTabla();
@@ -70,6 +81,35 @@ namespace FitCR
                 this.TxtPeso.Clear();
                 this.CargarTabla();
             }
+        }
+
+        private void BtnActualizar_Click(object? sender, EventArgs e)
+        {
+            if (this.GrdEjercicios.SelectedRows.Count == 0 || this.GrdEjercicios.SelectedRows[0].Tag is not Ejercicio ejercicio)
+            {
+                MessageBox.Show("Selecciona un ejercicio.", "Fit.CR");
+                return;
+            }
+
+            var actualizado = this.EjercicioController.Actualizar(ejercicio.Id, this.TxtNombre.Text, this.TxtSeries.Text, this.TxtRepeticiones.Text, this.TxtPeso.Text);
+            MessageBox.Show(this.EjercicioController.Mensaje, "Fit.CR");
+            if (actualizado)
+            {
+                this.CargarTabla();
+            }
+        }
+
+        private void GrdEjercicios_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (this.GrdEjercicios.SelectedRows.Count == 0 || this.GrdEjercicios.SelectedRows[0].Tag is not Ejercicio ejercicio)
+            {
+                return;
+            }
+
+            this.TxtNombre.Text = ejercicio.Nombre;
+            this.TxtSeries.Text = ejercicio.Series.ToString();
+            this.TxtRepeticiones.Text = ejercicio.Repeticiones.ToString();
+            this.TxtPeso.Text = ejercicio.PesoRecomendado.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
         private void BtnProgreso_Click(object? sender, EventArgs e)
