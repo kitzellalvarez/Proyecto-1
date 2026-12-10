@@ -56,7 +56,7 @@ namespace FitCR
         private void BtnRegistrar_Click(object? sender, EventArgs e)
         {
             var registrada = this.MedicionController.Registrar(
-                this.TxtFecha.Text,
+                this.DtpFecha.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 this.TxtPeso.Text,
                 this.TxtAltura.Text,
                 this.TxtGrasa.Text,
@@ -65,7 +65,7 @@ namespace FitCR
             MessageBox.Show(this.MedicionController.Mensaje, "Fit.CR");
             if (registrada)
             {
-                this.TxtFecha.Clear();
+                this.DtpFecha.Value = DateTime.Today;
                 this.TxtPeso.Clear();
                 this.TxtAltura.Clear();
                 this.TxtGrasa.Clear();
