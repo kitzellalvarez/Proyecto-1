@@ -1,5 +1,4 @@
 using FitCRController;
-using FitCRModels;
 
 namespace FitCR
 {
@@ -7,24 +6,27 @@ namespace FitCR
     {
         /// <summary>
         /// Punto de entrada de Fit.CR.
-        /// Prepara el archivo, el servicio, el controlador y abre la ventana de ingreso.
+        /// Prepara la base, el servicio, el controlador y abre la ventana de ingreso.
         /// </summary>
         [STAThread]
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            var datosUsuarios = new FileHandler<Usuario>();
-            var datosEntrenadores = new FileHandler<Entrenador>();
-            var datosRutinas = new FileHandler<Rutina>();
-            var datosEjercicios = new FileHandler<Ejercicio>();
-            var datosProgresos = new FileHandler<ProgresoEjercicio>();
-            var datosVisitas = new FileHandler<VisitaGimnasio>();
-            var datosMediciones = new FileHandler<MedicionFisica>();
-            var datosObjetivos = new FileHandler<Objetivo>();
-            var datosInsignias = new FileHandler<Insignia>();
-            var datosClases = new FileHandler<ClaseGimnasio>();
-            var datosNotificaciones = new FileHandler<Notificacion>();
-            var servicio = new InformationService(datosUsuarios, Configuration.RutaUsuarios, datosEntrenadores, Configuration.RutaEntrenadores, datosRutinas, Configuration.RutaRutinas, datosEjercicios, Configuration.RutaEjercicios, datosProgresos, Configuration.RutaProgresos, datosVisitas, Configuration.RutaVisitas, datosMediciones, Configuration.RutaMediciones, datosObjetivos, Configuration.RutaObjetivos, datosInsignias, Configuration.RutaInsignias, datosClases, Configuration.RutaClases, datosNotificaciones, Configuration.RutaNotificaciones);
+            BaseDeDatos.Preparar();
+            var datosUsuarios = new SqliteUsuarioHandler();
+            var datosEntrenadores = new SqliteEntrenadorHandler();
+            var datosRutinas = new SqliteRutinaHandler();
+            var datosEjercicios = new SqliteEjercicioHandler();
+            var datosProgresos = new SqliteProgresoHandler();
+            var datosVisitas = new SqliteVisitaHandler();
+            var datosMediciones = new SqliteMedicionHandler();
+            var datosObjetivos = new SqliteObjetivoHandler();
+            var datosInsignias = new SqliteInsigniaHandler();
+            var datosClases = new SqliteClaseHandler();
+            var datosNotificaciones = new SqliteNotificacionHandler();
+            var datosMensualidades = new SqliteMensualidadHandler();
+            var datosFacturas = new SqliteFacturaHandler();
+            var servicio = new InformationService(datosUsuarios, Configuration.RutaUsuarios, datosEntrenadores, Configuration.RutaEntrenadores, datosRutinas, Configuration.RutaRutinas, datosEjercicios, Configuration.RutaEjercicios, datosProgresos, Configuration.RutaProgresos, datosVisitas, Configuration.RutaVisitas, datosMediciones, Configuration.RutaMediciones, datosObjetivos, Configuration.RutaObjetivos, datosInsignias, Configuration.RutaInsignias, datosClases, Configuration.RutaClases, datosNotificaciones, Configuration.RutaNotificaciones, datosMensualidades, Configuration.RutaMensualidades, datosFacturas, Configuration.RutaFacturas);
             var login = new LoginController(servicio);
             Application.Run(new LoginView(login));
         }
