@@ -52,7 +52,7 @@ namespace FitCRController
         public void AsegurarAvisosDeInsignias()
         {
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return;
             }
@@ -96,7 +96,7 @@ namespace FitCRController
         public void AsegurarAvisosDeIncumplimiento()
         {
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return;
             }
@@ -190,7 +190,7 @@ namespace FitCRController
         public void AsegurarAvisoDeDescanso()
         {
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual is Entrenador)
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return;
             }
@@ -224,7 +224,7 @@ namespace FitCRController
             var creadas = new List<Notificacion>();
             foreach (var usuario in this.InformationService.Usuarios)
             {
-                if (usuario is Entrenador)
+                if (usuario.Rol != Rol.Basico)
                 {
                     continue;
                 }
@@ -315,6 +315,51 @@ namespace FitCRController
             {
                 this.InformationService.Notificaciones.Remove(aviso);
             }
+        }
+
+        /// <summary>
+        /// Avisa la próxima mensualidad si todavía no hay un mensaje para esa fecha.
+        /// El aviso sale con al menos cinco días de anticipación. Si faltan menos y aún no existe, también se crea.
+        /// </summary>
+        public void AsegurarAvisoDeMensualidad()
+        {
+            var actual = this.InformationService.UsuarioActual;
+            if (actual == null || actual.Rol != Rol.Basico)
+            {
+                return;
+            }
+
+            var fecha = this.ProximaFechaDeCobro(actual);
+            var mensaje = ("Tu mensualidad de " + MensualidadController.MontoMensual.ToString("0", CultureInfo.InvariantCulture) + " colones se cobra el " + fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".").Replace(',', ' ');
+            if (this.YaExiste(actual.Id, TipoNotificacion.MensualidadProxima, mensaje))
+            {
+                return;
+            }
+
+            var aviso = new Notificacion(this.SiguienteId(new List<Notificacion>()), actual.Id, ((int)TipoNotificacion.MensualidadProxima).ToString(CultureInfo.InvariantCulture), DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
+            this.InformationService.Notificaciones.Add(aviso);
+            if (!this.InformationService.GuardarNotificaciones())
+            {
+                this.InformationService.Notificaciones.Remove(aviso);
+            }
+        }
+
+        private DateTime ProximaFechaDeCobro(Usuario usuario)
+        {
+            var dia = usuario.DiaCobro;
+            if (dia < 1 || dia > 28)
+            {
+                dia = 1;
+            }
+
+            var hoy = DateTime.Today;
+            var esteMes = new DateTime(hoy.Year, hoy.Month, dia);
+            if (esteMes.Date >= hoy.Date)
+            {
+                return esteMes;
+            }
+
+            return esteMes.AddMonths(1);
         }
 
         private bool YaExiste(string idUsuario, TipoNotificacion tipo, string mensaje)
