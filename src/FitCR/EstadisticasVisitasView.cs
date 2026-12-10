@@ -42,7 +42,9 @@ namespace FitCR
 
         private void BtnConsultar_Click(object? sender, EventArgs e)
         {
-            var lista = this.VisitaController.ConsultarRanking(this.TxtInicio.Text, this.TxtFin.Text);
+            var lista = this.VisitaController.ConsultarRanking(
+                this.DtpInicio.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                this.DtpFin.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             if (!lista)
             {
                 MessageBox.Show(this.VisitaController.Mensaje, "Fit.CR");
