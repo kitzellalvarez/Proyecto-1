@@ -193,6 +193,106 @@ namespace FitCRController
             return true;
         }
 
+        /// <summary>
+        /// Devuelve los usuarios básicos para el mantenimiento del administrador.
+        /// </summary>
+        public List<Usuario> ObtenerBasicos()
+        {
+            var lista = new List<Usuario>();
+            foreach (var usuario in this.InformationService.Usuarios)
+            {
+                if (usuario.Rol == Rol.Basico)
+                {
+                    lista.Add(usuario);
+                }
+            }
+
+            return lista;
+        }
+
+        /// <summary>
+        /// Deja la contraseña del usuario básico en 1234.
+        /// </summary>
+        public bool ReiniciarContrasena(string id)
+        {
+            var usuario = this.BuscarBasico(id);
+            if (usuario == null)
+            {
+                return false;
+            }
+
+            var anterior = usuario.Contrasena;
+            usuario.Contrasena = "1234";
+            if (!this.InformationService.GuardarUsuarios())
+            {
+                usuario.Contrasena = anterior;
+                this.Mensaje = "No se pudo guardar el usuario.";
+                return false;
+            }
+
+            this.Mensaje = "La contraseña de " + usuario.Nombre + " " + usuario.Apellidos + " volvió a 1234.";
+            return true;
+        }
+
+        /// <summary>
+        /// Desactiva la cuenta para que no pueda ingresar.
+        /// </summary>
+        public bool Desactivar(string id)
+        {
+            return this.CambiarActivo(id, 0, "quedó desactivada.");
+        }
+
+        /// <summary>
+        /// Vuelve a permitir el ingreso de la cuenta.
+        /// </summary>
+        public bool Activar(string id)
+        {
+            return this.CambiarActivo(id, 1, "quedó activa.");
+        }
+
+        private bool CambiarActivo(string id, int activo, string resultado)
+        {
+            var usuario = this.BuscarBasico(id);
+            if (usuario == null)
+            {
+                return false;
+            }
+
+            var anterior = usuario.Activo;
+            usuario.Activo = activo;
+            if (!this.InformationService.GuardarUsuarios())
+            {
+                usuario.Activo = anterior;
+                this.Mensaje = "No se pudo guardar el usuario.";
+                return false;
+            }
+
+            this.Mensaje = usuario.Nombre + " " + usuario.Apellidos + " " + resultado;
+            return true;
+        }
+
+        private Usuario? BuscarBasico(string id)
+        {
+            this.Mensaje = string.Empty;
+            var actual = this.InformationService.UsuarioActual;
+            if (actual == null || actual.Rol != Rol.Administrador)
+            {
+                this.Mensaje = "Esta pantalla es del administrador.";
+                return null;
+            }
+
+            foreach (var usuario in this.InformationService.Usuarios)
+            {
+                if (usuario.Id == id && usuario.Rol == Rol.Basico)
+                {
+                    return usuario;
+                }
+            }
+
+            this.Mensaje = "Selecciona un usuario.";
+            return null;
+        }
+
         private string SiguienteId()
         {
             var mayor = 0;
