@@ -13,6 +13,7 @@ namespace FitCRController
         public LoginController(InformationService informationService)
         {
             this.InformationService = informationService;
+            this.Mensaje = string.Empty;
         }
 
         /// <summary>
@@ -21,11 +22,17 @@ namespace FitCRController
         public InformationService InformationService { get; set; }
 
         /// <summary>
+        /// Explica por qué el ingreso no se permitió. Queda vacío si la contraseña no coincide.
+        /// </summary>
+        public string Mensaje { get; set; }
+
+        /// <summary>
         /// Comprueba el nombre de usuario, o el correo, y la contraseña.
-        /// Si son correctos, guarda a esa persona como usuario actual.
+        /// Si son correctos y la cuenta está activa, guarda a esa persona como usuario actual.
         /// </summary>
         public bool Ingresar(string nombreUsuario, string contrasena)
         {
+            this.Mensaje = string.Empty;
             if (string.IsNullOrWhiteSpace(nombreUsuario) || string.IsNullOrWhiteSpace(contrasena))
             {
                 return false;
@@ -35,8 +42,7 @@ namespace FitCRController
             {
                 if (this.Coincide(usuario, nombreUsuario, contrasena))
                 {
-                    this.InformationService.UsuarioActual = usuario;
-                    return true;
+                    return this.Entrar(usuario);
                 }
             }
 
@@ -44,12 +50,23 @@ namespace FitCRController
             {
                 if (this.Coincide(entrenador, nombreUsuario, contrasena))
                 {
-                    this.InformationService.UsuarioActual = entrenador;
-                    return true;
+                    return this.Entrar(entrenador);
                 }
             }
 
             return false;
+        }
+
+        private bool Entrar(Usuario persona)
+        {
+            if (persona.Activo == 0)
+            {
+                this.Mensaje = "Esta cuenta está desactivada.";
+                return false;
+            }
+
+            this.InformationService.UsuarioActual = persona;
+            return true;
         }
 
         private bool Coincide(Usuario persona, string nombreUsuario, string contrasena)
