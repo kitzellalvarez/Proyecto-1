@@ -46,7 +46,10 @@ namespace FitCR
             }
             else
             {
-                MessageBox.Show("Usuario o contraseña incorrectos.", "Fit.CR");
+                var mensaje = string.IsNullOrEmpty(this.LoginController.Mensaje)
+                    ? "Usuario o contraseña incorrectos."
+                    : this.LoginController.Mensaje;
+                MessageBox.Show(mensaje, "Fit.CR");
             }
         }
 
