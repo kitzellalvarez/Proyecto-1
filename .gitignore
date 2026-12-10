@@ -274,6 +274,9 @@ ServiceFabricBackup/
 *.ldf
 *.ndf
 
+# SQLite database created on first run from the CSV files
+Data/*.db
+
 # Business Intelligence projects
 *.rdl.data
 *.bim.layout
