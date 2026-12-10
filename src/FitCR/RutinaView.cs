@@ -1,6 +1,7 @@
 using FitCRController;
 using FitCRModels;
 using System.ComponentModel;
+using System.Globalization;
 
 namespace FitCR
 {
@@ -86,7 +87,11 @@ namespace FitCR
                 idUsuario = this.usuarios[this.CmbUsuario.SelectedIndex].Id;
             }
 
-            var registrada = this.RutinaController.Registrar(this.TxtNombre.Text, idUsuario, this.TxtInicio.Text, this.TxtFin.Text);
+            var registrada = this.RutinaController.Registrar(
+                this.TxtNombre.Text,
+                idUsuario,
+                this.DtpInicio.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                this.DtpFin.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             MessageBox.Show(this.RutinaController.Mensaje, "Fit.CR");
             if (registrada)
             {
@@ -108,8 +113,8 @@ namespace FitCR
             }
 
             this.TxtNombre.Text = rutina.Nombre;
-            this.TxtInicio.Text = rutina.FechaInicio.ToString("yyyy-MM-dd");
-            this.TxtFin.Text = rutina.FechaFin.ToString("yyyy-MM-dd");
+            this.DtpInicio.Value = rutina.FechaInicio;
+            this.DtpFin.Value = rutina.FechaFin;
             this.SeleccionarUsuario(rutina.IdUsuario);
         }
 
@@ -140,7 +145,11 @@ namespace FitCR
                 return;
             }
 
-            var actualizada = this.RutinaController.Actualizar(rutina.Id, this.TxtNombre.Text, this.TxtInicio.Text, this.TxtFin.Text);
+            var actualizada = this.RutinaController.Actualizar(
+                rutina.Id,
+                this.TxtNombre.Text,
+                this.DtpInicio.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                this.DtpFin.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             MessageBox.Show(this.RutinaController.Mensaje, "Fit.CR");
             if (actualizada)
             {
@@ -193,8 +202,8 @@ namespace FitCR
             if (eliminada)
             {
                 this.TxtNombre.Clear();
-                this.TxtInicio.Clear();
-                this.TxtFin.Clear();
+                this.DtpInicio.Value = DateTime.Today;
+                this.DtpFin.Value = DateTime.Today;
                 this.CargarTabla();
             }
         }

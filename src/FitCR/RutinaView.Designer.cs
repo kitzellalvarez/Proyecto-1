@@ -22,9 +22,9 @@ namespace FitCR
             this.LblUsuario = new Label();
             this.CmbUsuario = new ComboBox();
             this.LblInicio = new Label();
-            this.TxtInicio = new TextBox();
+            this.DtpInicio = new DateTimePicker();
             this.LblFin = new Label();
-            this.TxtFin = new TextBox();
+            this.DtpFin = new DateTimePicker();
             this.BtnGuardar = new Button();
             this.BtnActualizar = new Button();
             this.LblLista = new Label();
@@ -67,22 +67,24 @@ namespace FitCR
             this.LblInicio.Name = "LblInicio";
             this.LblInicio.Text = "Fecha de inicio (aaaa-mm-dd)";
 
-            this.TxtInicio.Location = new Point(24, 188);
-            this.TxtInicio.Name = "TxtInicio";
-            this.TxtInicio.PlaceholderText = "2026-11-01";
-            this.TxtInicio.Size = new Size(200, 23);
-            this.TxtInicio.TabIndex = 2;
+            this.DtpInicio.Format = DateTimePickerFormat.Custom;
+            this.DtpInicio.CustomFormat = "yyyy-MM-dd";
+            this.DtpInicio.Location = new Point(24, 188);
+            this.DtpInicio.Name = "DtpInicio";
+            this.DtpInicio.Size = new Size(200, 23);
+            this.DtpInicio.TabIndex = 2;
 
             this.LblFin.AutoSize = true;
             this.LblFin.Location = new Point(244, 168);
             this.LblFin.Name = "LblFin";
             this.LblFin.Text = "Fecha de fin (aaaa-mm-dd)";
 
-            this.TxtFin.Location = new Point(244, 188);
-            this.TxtFin.Name = "TxtFin";
-            this.TxtFin.PlaceholderText = "2026-12-01";
-            this.TxtFin.Size = new Size(200, 23);
-            this.TxtFin.TabIndex = 3;
+            this.DtpFin.Format = DateTimePickerFormat.Custom;
+            this.DtpFin.CustomFormat = "yyyy-MM-dd";
+            this.DtpFin.Location = new Point(244, 188);
+            this.DtpFin.Name = "DtpFin";
+            this.DtpFin.Size = new Size(200, 23);
+            this.DtpFin.TabIndex = 3;
 
             this.BtnGuardar.Location = new Point(24, 228);
             this.BtnGuardar.Name = "BtnGuardar";
@@ -142,9 +144,9 @@ namespace FitCR
             this.Controls.Add(this.LblUsuario);
             this.Controls.Add(this.CmbUsuario);
             this.Controls.Add(this.LblInicio);
-            this.Controls.Add(this.TxtInicio);
+            this.Controls.Add(this.DtpInicio);
             this.Controls.Add(this.LblFin);
-            this.Controls.Add(this.TxtFin);
+            this.Controls.Add(this.DtpFin);
             this.Controls.Add(this.BtnGuardar);
             this.Controls.Add(this.BtnActualizar);
             this.Controls.Add(this.LblLista);
@@ -168,9 +170,9 @@ namespace FitCR
         private Label LblUsuario;
         private ComboBox CmbUsuario;
         private Label LblInicio;
-        private TextBox TxtInicio;
+        private DateTimePicker DtpInicio;
         private Label LblFin;
-        private TextBox TxtFin;
+        private DateTimePicker DtpFin;
         private Button BtnGuardar;
         private Button BtnActualizar;
         private Label LblLista;
