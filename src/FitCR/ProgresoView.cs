@@ -53,14 +53,14 @@ namespace FitCR
         {
             var anotado = this.ProgresoController.Registrar(
                 this.Ejercicio.Id,
-                this.TxtFecha.Text,
+                this.DtpFecha.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 this.TxtPeso.Text,
                 this.TxtRepeticiones.Text);
 
             MessageBox.Show(this.ProgresoController.Mensaje, "Fit.CR");
             if (anotado)
             {
-                this.TxtFecha.Clear();
+                this.DtpFecha.Value = DateTime.Today;
                 this.TxtPeso.Clear();
                 this.TxtRepeticiones.Clear();
                 this.CargarTabla();
