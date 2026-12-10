@@ -86,9 +86,11 @@ namespace FitCRController
         public bool Registrar(string tipo, string horario)
         {
             var entrenador = this.InformationService.UsuarioActual as Entrenador;
-            if (entrenador == null)
+            if (entrenador == null || entrenador.Tipo != TipoEntrenador.General)
             {
-                this.Mensaje = "Solo un entrenador puede registrar una clase.";
+                this.Mensaje = entrenador == null
+                    ? "Solo un entrenador puede registrar una clase."
+                    : "Solo un entrenador general puede registrar una clase.";
                 return false;
             }
 
