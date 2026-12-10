@@ -74,7 +74,11 @@ namespace FitCR
         private void BtnRegistrar_Click(object? sender, EventArgs e)
         {
             var tipo = this.CmbTipo.SelectedIndex < 0 ? string.Empty : this.CmbTipo.SelectedIndex.ToString();
-            var registrada = this.ObjetivoController.Registrar(tipo, this.TxtValor.Text, this.TxtInicio.Text, this.TxtFin.Text);
+            var registrada = this.ObjetivoController.Registrar(
+                tipo,
+                this.TxtValor.Text,
+                this.DtpInicio.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                this.DtpFin.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             var mensaje = this.ObjetivoController.Mensaje;
             if (registrada)
             {
@@ -86,8 +90,8 @@ namespace FitCR
                 }
 
                 this.TxtValor.Clear();
-                this.TxtInicio.Clear();
-                this.TxtFin.Clear();
+                this.DtpInicio.Value = DateTime.Today;
+                this.DtpFin.Value = DateTime.Today;
                 this.CargarTabla();
             }
 
