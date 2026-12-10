@@ -57,6 +57,16 @@ namespace FitCRModels
         public Rol Rol { get; set; }
 
         /// <summary>
+        /// Día del mes en que se cobra la mensualidad. Solo aplica al usuario básico, del 1 al 28.
+        /// </summary>
+        public int DiaCobro { get; set; } = 1;
+
+        /// <summary>
+        /// 1 si la cuenta puede ingresar. 0 si el administrador la desactivó.
+        /// </summary>
+        public int Activo { get; set; } = 1;
+
+        /// <summary>
         /// Edad en años. Devuelve 0 si no hay fecha de nacimiento.
         /// </summary>
         public int Edad
@@ -103,6 +113,11 @@ namespace FitCRModels
         /// </summary>
         public virtual string DescribirRol()
         {
+            if (this.Rol == Rol.Administrador)
+            {
+                return "Administrador";
+            }
+
             return "Usuario básico";
         }
 
