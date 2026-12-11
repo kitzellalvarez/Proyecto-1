@@ -1,0 +1,182 @@
+@page "/metas"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Registrar meta</PageTitle>
+
+<main class="panel meta">
+    <h1>Registrar meta</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <label for="tipo">Tipo</label>
+        <select id="tipo" @bind="Tipo">
+            <option value="0">Aumentar musculatura</option>
+            <option value="1">Reducir grasa</option>
+            <option value="2">Visitas al gimnasio</option>
+        </select>
+
+        <label for="valor">@this.EtiquetaValor</label>
+        <input id="valor" @bind="Valor" @bind:event="oninput" placeholder="25" />
+
+        <div class="pares">
+            <div>
+                <label for="inicio">Fecha de inicio (aaaa-mm-dd)</label>
+                <input id="inicio" type="date" @bind="Inicio" @bind:event="oninput" />
+            </div>
+            <div>
+                <label for="fin">Fecha de fin (aaaa-mm-dd)</label>
+                <input id="fin" type="date" @bind="Fin" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <button type="button" @onclick="Registrar">Registrar</button>
+        <p class="@(this.Guardado ? "resultado" : "mensaje")">@this.Mensaje</p>
+
+        @if (this.Filas.Count == 0)
+        {
+            <p>Todavía no hay metas.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Meta</th>
+                        <th>Valor</th>
+                        <th>Inicio</th>
+                        <th>Fin</th>
+                        <th>Ahora</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in this.Filas)
+                    {
+                        <tr>
+                            <td>@fila.Meta</td>
+                            <td>@fila.Valor</td>
+                            <td>@fila.Inicio</td>
+                            <td>@fila.Fin</td>
+                            <td>@fila.Ahora</td>
+                            <td>@fila.Estado</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private ObjetivoController Controlador { get; set; } = null!;
+
+    private string Tipo { get; set; } = "1";
+
+    private string Valor { get; set; } = string.Empty;
+
+    private DateTime? Inicio { get; set; }
+
+    private DateTime? Fin { get; set; }
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool Guardado { get; set; }
+
+    private List<FilaMeta> Filas { get; set; } = new();
+
+    private string EtiquetaValor
+    {
+        get
+        {
+            if (this.Tipo == "0")
+            {
+                return "Kilogramos de musculatura";
+            }
+
+            if (this.Tipo == "2")
+            {
+                return "Cantidad de visitas";
+            }
+
+            return "Porcentaje de grasa";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new ObjetivoController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaMeta>();
+        foreach (var objetivo in this.Controlador.ObtenerDelUsuarioActual())
+        {
+            this.Filas.Add(new FilaMeta
+            {
+                Meta = objetivo.ObtenerNombre(),
+                Valor = objetivo.ValorMeta.ToString(CultureInfo.InvariantCulture),
+                Inicio = objetivo.FechaInicio,
+                Fin = objetivo.FechaFin,
+                Ahora = this.Controlador.TextoValorActual(objetivo),
+                Estado = this.Controlador.EstadoDe(objetivo)
+            });
+        }
+    }
+
+    private void Registrar()
+    {
+        this.Guardado = this.Controlador.Registrar(
+            this.Tipo,
+            this.Valor,
+            this.Inicio?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+            this.Fin?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (!this.Guardado)
+        {
+            return;
+        }
+
+        var nuevas = new InsigniaController(this.InformationService).OtorgarMetasCumplidas();
+        if (nuevas.Count > 0)
+        {
+            this.Mensaje = this.Mensaje + " Obtuviste la insignia " + string.Join(" y ", nuevas) + ".";
+        }
+
+        this.Valor = string.Empty;
+        this.Inicio = null;
+        this.Fin = null;
+        this.Cargar();
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaMeta
+    {
+        public string Meta { get; set; } = string.Empty;
+
+        public string Valor { get; set; } = string.Empty;
+
+        public DateTime Inicio { get; set; }
+
+        public DateTime Fin { get; set; }
+
+        public string Ahora { get; set; } = string.Empty;
+
+        public string Estado { get; set; } = string.Empty;
+    }
+}
