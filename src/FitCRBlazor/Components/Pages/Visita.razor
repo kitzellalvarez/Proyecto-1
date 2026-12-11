@@ -1,0 +1,102 @@
+@page "/visitas"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Registrar visita</PageTitle>
+
+<main class="panel visita">
+    <h1>Registrar visita</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <label for="fecha">Fecha (aaaa-mm-dd)</label>
+        <input id="fecha" type="date" @bind="Fecha" @bind:event="oninput" />
+
+        <button type="button" @onclick="Registrar">Registrar</button>
+        <p class="@(this.Guardado ? "resultado" : "mensaje")">@this.Mensaje</p>
+        <p class="@(this.PideDescanso ? "descanso" : "")">@this.TextoSemana</p>
+
+        @if (this.Fechas.Count == 0)
+        {
+            <p>Todavía no hay visitas.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fecha in this.Fechas)
+                    {
+                        <tr>
+                            <td>@fecha</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private VisitaController Controlador { get; set; } = null!;
+
+    private DateTime? Fecha { get; set; }
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool Guardado { get; set; }
+
+    private string TextoSemana { get; set; } = string.Empty;
+
+    private bool PideDescanso { get; set; }
+
+    private List<string> Fechas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new VisitaController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Fechas = new List<string>();
+        foreach (var visita in this.Controlador.ObtenerDelUsuarioActual())
+        {
+            this.Fechas.Add(visita.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+
+        this.TextoSemana = this.Controlador.TextoDeLaSemana();
+        this.PideDescanso = this.Controlador.ContarSemanaActual() >= 5;
+    }
+
+    private void Registrar()
+    {
+        this.Guardado = this.Controlador.Registrar(
+            this.Fecha?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.Guardado)
+        {
+            this.Fecha = null;
+            this.Cargar();
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+}
