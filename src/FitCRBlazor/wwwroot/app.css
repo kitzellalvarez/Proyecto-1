@@ -1,0 +1,264 @@
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: #f4f4f4;
+    color: #222;
+}
+
+.panel {
+    width: 320px;
+    margin: 48px auto;
+    padding: 28px 32px 32px;
+    background: #fff;
+}
+
+.panel.menu {
+    width: 460px;
+}
+
+.panel.entrenador {
+    width: 320px;
+}
+
+.opciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.panel.entrenador .opciones,
+.panel.administrador .opciones {
+    grid-template-columns: 1fr;
+}
+
+.panel.administrador {
+    width: 320px;
+}
+
+.opciones button {
+    margin-top: 0;
+}
+
+.opciones .ancho {
+    grid-column: 1 / -1;
+}
+
+.panel.perfil {
+    width: 410px;
+}
+
+.panel.registro {
+    width: 430px;
+}
+
+.panel.visita {
+    width: 370px;
+}
+
+.panel.medicion {
+    width: 640px;
+}
+
+.panel.meta {
+    width: 720px;
+}
+
+.panel.insignia {
+    width: 470px;
+}
+
+.panel.clases {
+    width: 640px;
+}
+
+.panel.avisos {
+    width: 790px;
+}
+
+.panel.avisos td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.panel.rutinas {
+    width: 640px;
+}
+
+.panel.historial {
+    width: 430px;
+}
+
+.panel.estadisticas {
+    width: 880px;
+}
+
+.rankings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.pares {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+}
+
+.descanso {
+    color: #9b1c1c;
+}
+
+.panel.lista {
+    width: 720px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+}
+
+th,
+td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e4e4e4;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    font-weight: 600;
+}
+
+.acciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.acciones button {
+    margin-top: 0;
+}
+
+.acciones.tres {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+tr.elegida td {
+    background: #f4f4f4;
+}
+
+.panel.rutina-nueva {
+    width: 720px;
+}
+
+.panel.rutina-nueva td button,
+.panel.ejercicios td button {
+    width: auto;
+    margin: 0;
+    padding: 6px 10px;
+}
+
+.panel.ejercicios {
+    width: 640px;
+}
+
+.panel.anotar {
+    width: 520px;
+}
+
+.panel.nueva-clase {
+    width: 470px;
+}
+
+.panel.mensualidades {
+    width: 760px;
+}
+
+.panel.mensualidades td button {
+    width: auto;
+    margin: 0;
+    padding: 6px 10px;
+}
+
+.panel.factura {
+    width: 480px;
+}
+
+.panel.usuarios {
+    width: 760px;
+}
+
+.panel.usuarios td button {
+    width: auto;
+    margin: 0 4px 0 0;
+    padding: 6px 10px;
+}
+
+.medidas {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0 16px;
+}
+
+.resultado {
+    min-height: 1.2em;
+}
+
+h1 {
+    margin: 0 0 24px;
+    font-size: 28px;
+}
+
+h1:focus {
+    outline: none;
+}
+
+h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+input,
+select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    padding: 8px;
+    font: inherit;
+}
+
+button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.mensaje {
+    min-height: 1.2em;
+    color: #9b1c1c;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    padding: 8px 16px;
+    background: #b32121;
+    color: #fff;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    float: right;
+}
