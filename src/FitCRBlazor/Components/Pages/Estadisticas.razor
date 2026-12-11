@@ -1,0 +1,218 @@
+@page "/estadisticas"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Estadísticas</PageTitle>
+
+<main class="panel estadisticas">
+    <h1>Estadísticas</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <div class="pares">
+            <div>
+                <label for="inicio">Inicio (aaaa-mm-dd)</label>
+                <input id="inicio" type="date" @bind="Inicio" @bind:event="oninput" />
+            </div>
+            <div>
+                <label for="fin">Fin (aaaa-mm-dd)</label>
+                <input id="fin" type="date" @bind="Fin" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <button type="button" @onclick="Consultar">Consultar</button>
+        <p class="mensaje">@this.Error</p>
+        <p>@this.TextoPeso</p>
+
+        @if (this.Consultado)
+        {
+            @if (this.Mas.Count == 0)
+            {
+                <p>No hay usuarios básicos.</p>
+            }
+            else
+            {
+                <div class="rankings">
+                    <section>
+                        <h2>Más visitas</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Visitas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var fila in this.Mas)
+                                {
+                                    <tr>
+                                        <td>@fila.Nombre</td>
+                                        <td>@fila.Visitas</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </section>
+                    <section>
+                        <h2>Menos visitas</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Visitas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var fila in this.Menos)
+                                {
+                                    <tr>
+                                        <td>@fila.Nombre</td>
+                                        <td>@fila.Visitas</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </section>
+                </div>
+            }
+
+            <h2>Metas del período</h2>
+            @if (this.Metas.Count == 0)
+            {
+                <p>No hay metas en ese período.</p>
+            }
+            else
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Meta</th>
+                            <th>Valor</th>
+                            <th>Ahora</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var meta in this.Metas)
+                        {
+                            <tr>
+                                <td>@meta.Nombre</td>
+                                <td>@meta.Valor</td>
+                                <td>@meta.Ahora</td>
+                                <td>@meta.Estado</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private VisitaController Visitas { get; set; } = null!;
+
+    private MedicionController Mediciones { get; set; } = null!;
+
+    private ObjetivoController Objetivos { get; set; } = null!;
+
+    private DateTime? Inicio { get; set; }
+
+    private DateTime? Fin { get; set; }
+
+    private string Error { get; set; } = string.Empty;
+
+    private string TextoPeso { get; set; } = "Tu cambio de peso aparece aquí.";
+
+    private bool Consultado { get; set; }
+
+    private List<FilaRanking> Mas { get; set; } = new();
+
+    private List<FilaRanking> Menos { get; set; } = new();
+
+    private List<FilaMeta> Metas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Visitas = new VisitaController(this.InformationService);
+        this.Mediciones = new MedicionController(this.InformationService);
+        this.Objetivos = new ObjetivoController(this.InformationService);
+    }
+
+    private void Consultar()
+    {
+        if (!this.Visitas.ConsultarRanking(
+                this.Inicio?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+                this.Fin?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty))
+        {
+            this.Error = this.Visitas.Mensaje;
+            return;
+        }
+
+        this.Error = string.Empty;
+        this.Consultado = true;
+        var inicio = this.Visitas.InicioConsultado;
+        var fin = this.Visitas.FinConsultado;
+        this.TextoPeso = this.Mediciones.TextoDeAumentoEnRango(inicio, fin);
+        this.Mas = this.ArmarRanking(this.Visitas.Ranking, inicio, fin);
+        this.Menos = this.ArmarRanking(this.Visitas.RankingAusentes, inicio, fin);
+        this.Metas = new List<FilaMeta>();
+        foreach (var meta in this.Objetivos.ObtenerEnRango(inicio, fin))
+        {
+            this.Metas.Add(new FilaMeta
+            {
+                Nombre = meta.ObtenerNombre(),
+                Valor = meta.ValorMeta.ToString("0.##", CultureInfo.InvariantCulture),
+                Ahora = this.Objetivos.TextoValorEnRango(meta, inicio, fin),
+                Estado = this.Objetivos.EstadoEnRango(meta, inicio, fin)
+            });
+        }
+    }
+
+    private List<FilaRanking> ArmarRanking(List<FitCRModels.Usuario> personas, DateTime inicio, DateTime fin)
+    {
+        var filas = new List<FilaRanking>();
+        foreach (var persona in personas)
+        {
+            filas.Add(new FilaRanking
+            {
+                Nombre = persona.Nombre + " " + persona.Apellidos,
+                Visitas = this.Visitas.ContarDe(persona.Id, inicio, fin).ToString(CultureInfo.InvariantCulture)
+            });
+        }
+
+        return filas;
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaRanking
+    {
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Visitas { get; set; } = string.Empty;
+    }
+
+    private sealed class FilaMeta
+    {
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Valor { get; set; } = string.Empty;
+
+        public string Ahora { get; set; } = string.Empty;
+
+        public string Estado { get; set; } = string.Empty;
+    }
+}
