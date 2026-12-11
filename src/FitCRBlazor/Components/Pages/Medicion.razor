@@ -1,0 +1,162 @@
+@page "/mediciones"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Registrar medición</PageTitle>
+
+<main class="panel medicion">
+    <h1>Registrar medición</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <label for="fecha">Fecha (aaaa-mm-dd)</label>
+        <input id="fecha" type="date" @bind="Fecha" @bind:event="oninput" />
+
+        <div class="pares">
+            <div>
+                <label for="peso">Peso en kg</label>
+                <input id="peso" @bind="Peso" @bind:event="oninput" placeholder="72" />
+            </div>
+            <div>
+                <label for="altura">Altura en cm</label>
+                <input id="altura" @bind="Altura" @bind:event="oninput" placeholder="170" />
+            </div>
+            <div>
+                <label for="grasa">Grasa en %</label>
+                <input id="grasa" @bind="Grasa" @bind:event="oninput" placeholder="28" />
+            </div>
+            <div>
+                <label for="musculatura">Musculatura en kg</label>
+                <input id="musculatura" @bind="Musculatura" @bind:event="oninput" placeholder="25" />
+            </div>
+        </div>
+
+        <button type="button" @onclick="Registrar">Registrar</button>
+        <p class="@(this.Guardado ? "resultado" : "mensaje")">@this.Mensaje</p>
+
+        @if (this.Filas.Count == 0)
+        {
+            <p>Todavía no hay mediciones.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Peso kg</th>
+                        <th>Altura cm</th>
+                        <th>Grasa %</th>
+                        <th>Musculatura kg</th>
+                        <th>IMC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in this.Filas)
+                    {
+                        <tr>
+                            <td>@fila.Fecha</td>
+                            <td>@fila.Peso</td>
+                            <td>@fila.Altura</td>
+                            <td>@fila.Grasa</td>
+                            <td>@fila.Musculatura</td>
+                            <td>@fila.Imc</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private MedicionController Controlador { get; set; } = null!;
+
+    private DateTime? Fecha { get; set; }
+
+    private string Peso { get; set; } = string.Empty;
+
+    private string Altura { get; set; } = string.Empty;
+
+    private string Grasa { get; set; } = string.Empty;
+
+    private string Musculatura { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool Guardado { get; set; }
+
+    private List<FilaMedicion> Filas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new MedicionController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaMedicion>();
+        foreach (var medicion in this.Controlador.ObtenerDelUsuarioActual())
+        {
+            this.Filas.Add(new FilaMedicion
+            {
+                Fecha = medicion.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Peso = medicion.Peso.ToString(CultureInfo.InvariantCulture),
+                Altura = medicion.Altura.ToString(CultureInfo.InvariantCulture),
+                Grasa = medicion.Grasa.ToString(CultureInfo.InvariantCulture),
+                Musculatura = medicion.Musculatura.ToString(CultureInfo.InvariantCulture),
+                Imc = medicion.Imc.ToString("0.00", CultureInfo.InvariantCulture)
+            });
+        }
+    }
+
+    private void Registrar()
+    {
+        this.Guardado = this.Controlador.Registrar(
+            this.Fecha?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+            this.Peso,
+            this.Altura,
+            this.Grasa,
+            this.Musculatura);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.Guardado)
+        {
+            this.Fecha = null;
+            this.Peso = string.Empty;
+            this.Altura = string.Empty;
+            this.Grasa = string.Empty;
+            this.Musculatura = string.Empty;
+            this.Cargar();
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaMedicion
+    {
+        public string Fecha { get; set; } = string.Empty;
+
+        public string Peso { get; set; } = string.Empty;
+
+        public string Altura { get; set; } = string.Empty;
+
+        public string Grasa { get; set; } = string.Empty;
+
+        public string Musculatura { get; set; } = string.Empty;
+
+        public string Imc { get; set; } = string.Empty;
+    }
+}
