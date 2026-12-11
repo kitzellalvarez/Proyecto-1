@@ -1,0 +1,144 @@
+@page "/mensualidades"
+@rendermode RenderMode.InteractiveServer
+@using FitCRModels.Enums
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Mensualidades</PageTitle>
+
+<main class="panel mensualidades">
+    <h1>Mensualidades</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.InformationService.UsuarioActual.Rol != Rol.Administrador)
+    {
+        <p>Esta pantalla es del administrador.</p>
+        <a href="/menu">Volver al menú</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p class="@(this.Exito ? "resultado" : "mensaje")">@this.Mensaje</p>
+        <p>Todavía no hay mensualidades.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <p>Cada usuario básico paga 15000 colones el día de cobro de este mes.</p>
+        <p class="@(this.Exito ? "resultado" : "mensaje")">@this.Mensaje</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Fecha de cobro</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Nombre</td>
+                        <td>@fila.Fecha</td>
+                        <td>@fila.Monto</td>
+                        <td>@fila.Estado</td>
+                        <td>
+                            @if (fila.Pendiente)
+                            {
+                                <button type="button" @onclick="() => Pagar(fila.Id)">Pagar</button>
+                            }
+                            else
+                            {
+                                <button type="button" @onclick="() => VerFactura(fila.Id)">Factura</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private MensualidadController Controlador { get; set; } = default!;
+
+    private List<FilaMensualidad> Filas { get; set; } = new();
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool Exito { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new MensualidadController(this.InformationService);
+        if (this.InformationService.UsuarioActual == null || this.InformationService.UsuarioActual.Rol != Rol.Administrador)
+        {
+            return;
+        }
+
+        this.Exito = this.Controlador.AsegurarMesActual();
+        this.Mensaje = this.Controlador.Mensaje;
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaMensualidad>();
+        foreach (var mensualidad in this.Controlador.ObtenerTodas())
+        {
+            this.Filas.Add(new FilaMensualidad
+            {
+                Id = mensualidad.Id,
+                Nombre = this.Controlador.NombreDe(mensualidad.IdUsuario),
+                Fecha = mensualidad.FechaCobro.ToString("yyyy-MM-dd"),
+                Monto = mensualidad.Monto.ToString("0", System.Globalization.CultureInfo.InvariantCulture),
+                Estado = this.Controlador.TextoEstado(mensualidad),
+                Pendiente = mensualidad.Estado == EstadoMensualidad.Pendiente
+            });
+        }
+    }
+
+    private void Pagar(string id)
+    {
+        this.Exito = this.Controlador.RegistrarPago(id);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.Exito)
+        {
+            this.NavigationManager.NavigateTo("/factura/" + id);
+            return;
+        }
+
+        this.Cargar();
+    }
+
+    private void VerFactura(string id)
+    {
+        this.NavigationManager.NavigateTo("/factura/" + id);
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaMensualidad
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Fecha { get; set; } = string.Empty;
+
+        public string Monto { get; set; } = string.Empty;
+
+        public string Estado { get; set; } = string.Empty;
+
+        public bool Pendiente { get; set; }
+    }
+}
