@@ -1,0 +1,84 @@
+@page "/insignias"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Mis insignias</PageTitle>
+
+<main class="panel insignia">
+    <h1>Mis insignias</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p>Todavía no hay insignias.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Insignia</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Nombre</td>
+                        <td>@fila.Fecha</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private InsigniaController Controlador { get; set; } = null!;
+
+    private List<FilaInsignia> Filas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new InsigniaController(this.InformationService);
+        this.Controlador.OtorgarMetasCumplidas();
+        this.Controlador.OtorgarPocasVisitas();
+        this.Controlador.OtorgarSinProgreso();
+        this.Controlador.OtorgarMetasIncumplidas();
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaInsignia>();
+        foreach (var insignia in this.Controlador.ObtenerDelUsuarioActual())
+        {
+            this.Filas.Add(new FilaInsignia
+            {
+                Nombre = insignia.ObtenerNombre(),
+                Fecha = insignia.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            });
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaInsignia
+    {
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Fecha { get; set; } = string.Empty;
+    }
+}
