@@ -1,0 +1,280 @@
+@page "/rutina"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Nueva rutina</PageTitle>
+
+<main class="panel rutina-nueva">
+    <h1>Nueva rutina</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <label for="nombre">Nombre</label>
+        <input id="nombre" @bind="Nombre" @bind:event="oninput" />
+
+        <label for="usuario">Usuario</label>
+        <select id="usuario" @bind="IdUsuario">
+            <option value="">Selecciona un usuario</option>
+            @foreach (var usuario in this.Usuarios)
+            {
+                <option value="@usuario.Id">@usuario.Nombre</option>
+            }
+        </select>
+
+        <div class="pares">
+            <div>
+                <label for="inicio">Fecha de inicio (aaaa-mm-dd)</label>
+                <input id="inicio" type="date" @bind="Inicio" @bind:event="oninput" />
+            </div>
+            <div>
+                <label for="fin">Fecha de fin (aaaa-mm-dd)</label>
+                <input id="fin" type="date" @bind="Fin" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <div class="acciones">
+            <button type="button" @onclick="Guardar">Guardar</button>
+            <button type="button" @onclick="Actualizar">Actualizar</button>
+        </div>
+        <p class="@(this.EsExito ? "resultado" : "mensaje")">@this.Mensaje</p>
+
+        @if (this.PideConfirmacion)
+        {
+            <p>¿Eliminar esta rutina y sus ejercicios?</p>
+            <div class="acciones">
+                <button type="button" @onclick="ConfirmarEliminar">Sí</button>
+                <button type="button" @onclick="CancelarEliminar">No</button>
+            </div>
+        }
+
+        <h2>Rutinas de este entrenador</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr class="@(fila.Id == this.IdSeleccionada ? "elegida" : null)">
+                        <td>@fila.Nombre</td>
+                        <td>@fila.Usuario</td>
+                        <td>@fila.Inicio</td>
+                        <td>@fila.Fin</td>
+                        <td><button type="button" @onclick="() => this.Elegir(fila)">Elegir</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="acciones tres">
+            <button type="button" @onclick="Cerrar">Cerrar</button>
+            <button type="button" @onclick="AbrirEjercicios">Ejercicios</button>
+            <button type="button" @onclick="Eliminar">Eliminar</button>
+        </div>
+    }
+</main>
+
+@code {
+    private RutinaController Controlador { get; set; } = null!;
+
+    private List<OpcionUsuario> Usuarios { get; set; } = new();
+
+    private List<FilaRutina> Filas { get; set; } = new();
+
+    private string Nombre { get; set; } = string.Empty;
+
+    private string IdUsuario { get; set; } = string.Empty;
+
+    private DateTime? Inicio { get; set; }
+
+    private DateTime? Fin { get; set; }
+
+    private string IdSeleccionada { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool EsExito { get; set; }
+
+    private bool PideConfirmacion { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new RutinaController(this.InformationService);
+        this.Usuarios = new List<OpcionUsuario>();
+        foreach (var usuario in this.Controlador.ObtenerUsuariosBasicos())
+        {
+            this.Usuarios.Add(new OpcionUsuario
+            {
+                Id = usuario.Id,
+                Nombre = usuario.Nombre + " " + usuario.Apellidos
+            });
+        }
+
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaRutina>();
+        foreach (var rutina in this.Controlador.ObtenerRutinasDelEntrenador())
+        {
+            this.Filas.Add(new FilaRutina
+            {
+                Id = rutina.Id,
+                Nombre = rutina.Nombre,
+                Usuario = this.NombreDelUsuario(rutina.IdUsuario),
+                Inicio = rutina.FechaInicio.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Fin = rutina.FechaFin.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                IdUsuario = rutina.IdUsuario
+            });
+        }
+    }
+
+    private string NombreDelUsuario(string idUsuario)
+    {
+        foreach (var usuario in this.Usuarios)
+        {
+            if (usuario.Id == idUsuario)
+            {
+                return usuario.Nombre;
+            }
+        }
+
+        return idUsuario;
+    }
+
+    private void Guardar()
+    {
+        this.PideConfirmacion = false;
+        this.EsExito = this.Controlador.Registrar(
+            this.Nombre,
+            this.IdUsuario,
+            this.Inicio?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+            this.Fin?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.EsExito)
+        {
+            this.IdSeleccionada = string.Empty;
+            this.Cargar();
+        }
+    }
+
+    private void Elegir(FilaRutina fila)
+    {
+        this.PideConfirmacion = false;
+        this.IdSeleccionada = fila.Id;
+        this.Nombre = fila.Nombre;
+        this.Inicio = DateTime.ParseExact(fila.Inicio, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        this.Fin = DateTime.ParseExact(fila.Fin, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        this.IdUsuario = fila.IdUsuario;
+    }
+
+    private void Actualizar()
+    {
+        this.PideConfirmacion = false;
+        if (this.IdSeleccionada == string.Empty)
+        {
+            this.EsExito = false;
+            this.Mensaje = "Selecciona una rutina.";
+            return;
+        }
+
+        this.EsExito = this.Controlador.Actualizar(
+            this.IdSeleccionada,
+            this.Nombre,
+            this.Inicio?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+            this.Fin?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.EsExito)
+        {
+            this.IdSeleccionada = string.Empty;
+            this.Cargar();
+        }
+    }
+
+    private void AbrirEjercicios()
+    {
+        this.PideConfirmacion = false;
+        if (this.IdSeleccionada == string.Empty)
+        {
+            this.EsExito = false;
+            this.Mensaje = "Selecciona una rutina.";
+            return;
+        }
+
+        this.NavigationManager.NavigateTo("/ejercicios/" + this.IdSeleccionada);
+    }
+
+    private void Eliminar()
+    {
+        if (this.IdSeleccionada == string.Empty)
+        {
+            this.PideConfirmacion = false;
+            this.EsExito = false;
+            this.Mensaje = "Selecciona una rutina.";
+            return;
+        }
+
+        this.PideConfirmacion = true;
+    }
+
+    private void CancelarEliminar()
+    {
+        this.PideConfirmacion = false;
+    }
+
+    private void ConfirmarEliminar()
+    {
+        this.PideConfirmacion = false;
+        this.EsExito = this.Controlador.Eliminar(this.IdSeleccionada);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.EsExito)
+        {
+            this.Nombre = string.Empty;
+            this.Inicio = null;
+            this.Fin = null;
+            this.IdSeleccionada = string.Empty;
+            this.Cargar();
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class OpcionUsuario
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string Nombre { get; set; } = string.Empty;
+    }
+
+    private sealed class FilaRutina
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Usuario { get; set; } = string.Empty;
+
+        public string Inicio { get; set; } = string.Empty;
+
+        public string Fin { get; set; } = string.Empty;
+
+        public string IdUsuario { get; set; } = string.Empty;
+    }
+}
