@@ -1,0 +1,90 @@
+@page "/rutinas"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Mis rutinas</PageTitle>
+
+<main class="panel rutinas">
+    <h1>Mis rutinas</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p>Todavía no hay rutinas.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Entrenador</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Nombre</td>
+                        <td>@fila.Entrenador</td>
+                        <td>@fila.Inicio</td>
+                        <td>@fila.Fin</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private RutinaController Controlador { get; set; } = null!;
+
+    private List<FilaRutina> Filas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new RutinaController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaRutina>();
+        foreach (var rutina in this.Controlador.ObtenerDelUsuarioActual())
+        {
+            this.Filas.Add(new FilaRutina
+            {
+                Nombre = rutina.Nombre,
+                Entrenador = this.Controlador.NombreDelEntrenador(rutina.IdEntrenador),
+                Inicio = rutina.FechaInicio.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Fin = rutina.FechaFin.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            });
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaRutina
+    {
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Entrenador { get; set; } = string.Empty;
+
+        public string Inicio { get; set; } = string.Empty;
+
+        public string Fin { get; set; } = string.Empty;
+    }
+}
