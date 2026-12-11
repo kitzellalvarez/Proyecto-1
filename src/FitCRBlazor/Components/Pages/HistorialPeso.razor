@@ -1,0 +1,87 @@
+@page "/historial"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Historial de peso</PageTitle>
+
+<main class="panel historial">
+    <h1>Historial de peso</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p>Todavía no hay mediciones.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Peso kg</th>
+                    <th>Aumento kg</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Fecha</td>
+                        <td>@fila.Peso</td>
+                        <td>@fila.Aumento</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private MedicionController Controlador { get; set; } = null!;
+
+    private List<FilaPeso> Filas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new MedicionController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaPeso>();
+        var mediciones = this.Controlador.ObtenerHistorialDePeso();
+        for (var i = 0; i < mediciones.Count; i++)
+        {
+            var medicion = mediciones[i];
+            this.Filas.Add(new FilaPeso
+            {
+                Fecha = medicion.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Peso = medicion.Peso.ToString("0.##", CultureInfo.InvariantCulture),
+                Aumento = this.Controlador.TextoDeAumento(i, mediciones)
+            });
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaPeso
+    {
+        public string Fecha { get; set; } = string.Empty;
+
+        public string Peso { get; set; } = string.Empty;
+
+        public string Aumento { get; set; } = string.Empty;
+    }
+}
