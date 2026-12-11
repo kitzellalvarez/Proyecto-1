@@ -1,0 +1,89 @@
+@page "/registro"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Registro de usuario</PageTitle>
+
+<main class="panel registro">
+    <h1>Registro de usuario</h1>
+
+    <label for="nombre">Nombre</label>
+    <input id="nombre" @bind="Nombre" @bind:event="oninput" />
+
+    <label for="apellidos">Apellidos</label>
+    <input id="apellidos" @bind="Apellidos" @bind:event="oninput" />
+
+    <label for="correo">Correo</label>
+    <input id="correo" @bind="Correo" @bind:event="oninput" />
+
+    <label for="usuario">Usuario</label>
+    <input id="usuario" @bind="Usuario" @bind:event="oninput" />
+
+    <label for="contrasena">Contraseña</label>
+    <input id="contrasena" type="password" @bind="Contrasena" @bind:event="oninput" />
+
+    <label for="fecha">Fecha de nacimiento (aaaa-mm-dd)</label>
+    <input id="fecha" type="date" @bind="Fecha" @bind:event="oninput" />
+
+    <label for="peso">Peso en kilogramos</label>
+    <input id="peso" @bind="Peso" @bind:event="oninput" placeholder="70" />
+
+    <label for="altura">Estatura en centímetros</label>
+    <input id="altura" @bind="Altura" @bind:event="oninput" placeholder="170" />
+
+    <div class="acciones">
+        <button type="button" @onclick="Registrar">Registrar</button>
+        <button type="button" @onclick="Cancelar">Cancelar</button>
+    </div>
+    <p class="@(this.Registrado ? "resultado" : "mensaje")">@this.Mensaje</p>
+</main>
+
+@code {
+    private UsuarioController Controlador { get; set; } = null!;
+
+    private string Nombre { get; set; } = string.Empty;
+
+    private string Apellidos { get; set; } = string.Empty;
+
+    private string Correo { get; set; } = string.Empty;
+
+    private string Usuario { get; set; } = string.Empty;
+
+    private string Contrasena { get; set; } = string.Empty;
+
+    private DateTime? Fecha { get; set; }
+
+    private string Peso { get; set; } = string.Empty;
+
+    private string Altura { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool Registrado { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new UsuarioController(this.InformationService);
+    }
+
+    private void Registrar()
+    {
+        this.Registrado = this.Controlador.Registrar(
+            this.Nombre,
+            this.Apellidos,
+            this.Correo,
+            this.Usuario,
+            this.Contrasena,
+            this.Fecha?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+            this.Peso,
+            this.Altura);
+        this.Mensaje = this.Controlador.Mensaje;
+    }
+
+    private void Cancelar()
+    {
+        this.NavigationManager.NavigateTo("/");
+    }
+}
