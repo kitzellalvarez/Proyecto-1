@@ -1,0 +1,96 @@
+@page "/progreso"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Mi progreso</PageTitle>
+
+<main class="panel lista">
+    <h1>Mi progreso</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p>Todavía no hay progreso anotado.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Rutina</th>
+                    <th>Ejercicio</th>
+                    <th>Fecha</th>
+                    <th>Peso en kg</th>
+                    <th>Aumento kg</th>
+                    <th>Repeticiones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Rutina</td>
+                        <td>@fila.Ejercicio</td>
+                        <td>@fila.Fecha</td>
+                        <td>@fila.Peso</td>
+                        <td>@fila.Aumento</td>
+                        <td>@fila.Repeticiones</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private ProgresoController Controlador { get; set; } = null!;
+
+    private List<FilaProgreso> Filas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new ProgresoController(this.InformationService);
+        var marcas = this.Controlador.ObtenerDelUsuarioActual();
+        for (var i = 0; i < marcas.Count; i++)
+        {
+            var marca = marcas[i];
+            this.Filas.Add(new FilaProgreso
+            {
+                Rutina = this.Controlador.NombreDeLaRutina(marca.IdEjercicio),
+                Ejercicio = this.Controlador.NombreDelEjercicio(marca.IdEjercicio),
+                Fecha = marca.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Peso = marca.Peso.ToString(CultureInfo.InvariantCulture),
+                Aumento = this.Controlador.TextoDeAumento(marcas, i),
+                Repeticiones = marca.Repeticiones.ToString(CultureInfo.InvariantCulture)
+            });
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaProgreso
+    {
+        public string Rutina { get; set; } = string.Empty;
+
+        public string Ejercicio { get; set; } = string.Empty;
+
+        public string Fecha { get; set; } = string.Empty;
+
+        public string Peso { get; set; } = string.Empty;
+
+        public string Aumento { get; set; } = string.Empty;
+
+        public string Repeticiones { get; set; } = string.Empty;
+    }
+}
