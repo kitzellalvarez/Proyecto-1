@@ -1,0 +1,116 @@
+@page "/nueva-clase"
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Nueva clase</PageTitle>
+
+<main class="panel nueva-clase">
+    <h1>Nueva clase</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <label for="tipo">Tipo</label>
+        <select id="tipo" @bind="Tipo">
+            <option value="0">Yoga</option>
+            <option value="1">Gimnasio abierto</option>
+            <option value="2">Crossfit</option>
+            <option value="3">Zumba</option>
+            <option value="4">Spinning</option>
+        </select>
+
+        <label for="horario">Horario</label>
+        <input id="horario" @bind="Horario" @bind:event="oninput" placeholder="Lunes 18:00" />
+
+        <button type="button" @onclick="Registrar">Registrar</button>
+        <p class="@(this.EsExito ? "resultado" : "mensaje")">@this.Mensaje</p>
+
+        @if (this.Filas.Count == 0)
+        {
+            <p>Todavía no hay clases.</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Clase</th>
+                        <th>Horario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in this.Filas)
+                    {
+                        <tr>
+                            <td>@fila.Nombre</td>
+                            <td>@fila.Horario</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private ClaseController Controlador { get; set; } = null!;
+
+    private List<FilaClase> Filas { get; set; } = new();
+
+    private string Tipo { get; set; } = "0";
+
+    private string Horario { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool EsExito { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new ClaseController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaClase>();
+        foreach (var clase in this.Controlador.ObtenerDelEntrenadorActual())
+        {
+            this.Filas.Add(new FilaClase
+            {
+                Nombre = clase.ObtenerNombre(),
+                Horario = clase.Horario
+            });
+        }
+    }
+
+    private void Registrar()
+    {
+        this.EsExito = this.Controlador.Registrar(this.Tipo, this.Horario);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.EsExito)
+        {
+            this.Horario = string.Empty;
+            this.Cargar();
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaClase
+    {
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Horario { get; set; } = string.Empty;
+    }
+}
