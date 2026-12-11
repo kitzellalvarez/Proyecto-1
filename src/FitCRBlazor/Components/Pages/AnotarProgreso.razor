@@ -1,0 +1,177 @@
+@page "/anotar/{IdEjercicio}"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Progreso</PageTitle>
+
+<main class="panel anotar">
+    <h1>@this.Titulo</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (!this.EjercicioEncontrado)
+    {
+        <p>Selecciona un ejercicio de una rutina tuya.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <div class="pares">
+            <div>
+                <label for="fecha">Fecha (aaaa-mm-dd)</label>
+                <input id="fecha" type="date" @bind="Fecha" @bind:event="oninput" />
+            </div>
+            <div>
+                <label for="peso">Peso en kg</label>
+                <input id="peso" @bind="Peso" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <label for="repeticiones">Repeticiones hechas</label>
+        <input id="repeticiones" @bind="Repeticiones" @bind:event="oninput" />
+
+        <button type="button" @onclick="Anotar">Anotar</button>
+        <p class="@(this.EsExito ? "resultado" : "mensaje")">@this.Mensaje</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Peso en kg</th>
+                    <th>Repeticiones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Fecha</td>
+                        <td>@fila.Peso</td>
+                        <td>@fila.Repeticiones</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    [Parameter]
+    public string IdEjercicio { get; set; } = string.Empty;
+
+    private ProgresoController Controlador { get; set; } = null!;
+
+    private string Titulo { get; set; } = "Progreso";
+
+    private string IdRutina { get; set; } = string.Empty;
+
+    private bool EjercicioEncontrado { get; set; }
+
+    private List<FilaProgreso> Filas { get; set; } = new();
+
+    private DateTime? Fecha { get; set; }
+
+    private string Peso { get; set; } = string.Empty;
+
+    private string Repeticiones { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool EsExito { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new ProgresoController(this.InformationService);
+        var entrenador = this.InformationService.UsuarioActual as FitCRModels.Entrenador;
+        if (entrenador == null)
+        {
+            return;
+        }
+
+        var idRutina = string.Empty;
+        var nombre = string.Empty;
+        foreach (var ejercicio in this.InformationService.Ejercicios)
+        {
+            if (ejercicio.Id == this.IdEjercicio)
+            {
+                idRutina = ejercicio.IdRutina;
+                nombre = ejercicio.Nombre;
+                break;
+            }
+        }
+
+        foreach (var rutina in this.InformationService.Rutinas)
+        {
+            if (rutina.Id == idRutina && rutina.IdEntrenador == entrenador.Id)
+            {
+                this.EjercicioEncontrado = true;
+                this.IdRutina = rutina.Id;
+                this.Titulo = "Progreso de " + nombre;
+                break;
+            }
+        }
+
+        if (this.EjercicioEncontrado)
+        {
+            this.Cargar();
+        }
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaProgreso>();
+        foreach (var progreso in this.Controlador.ObtenerPorEjercicio(this.IdEjercicio))
+        {
+            this.Filas.Add(new FilaProgreso
+            {
+                Fecha = progreso.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Peso = progreso.Peso.ToString(CultureInfo.InvariantCulture),
+                Repeticiones = progreso.Repeticiones.ToString(CultureInfo.InvariantCulture)
+            });
+        }
+    }
+
+    private void Anotar()
+    {
+        this.EsExito = this.Controlador.Registrar(
+            this.IdEjercicio,
+            this.Fecha?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
+            this.Peso,
+            this.Repeticiones);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.EsExito)
+        {
+            this.Fecha = null;
+            this.Peso = string.Empty;
+            this.Repeticiones = string.Empty;
+            this.Cargar();
+        }
+    }
+
+    private void Cerrar()
+    {
+        if (this.IdRutina == string.Empty)
+        {
+            this.NavigationManager.NavigateTo("/rutina");
+            return;
+        }
+
+        this.NavigationManager.NavigateTo("/ejercicios/" + this.IdRutina);
+    }
+
+    private sealed class FilaProgreso
+    {
+        public string Fecha { get; set; } = string.Empty;
+
+        public string Peso { get; set; } = string.Empty;
+
+        public string Repeticiones { get; set; } = string.Empty;
+    }
+}
