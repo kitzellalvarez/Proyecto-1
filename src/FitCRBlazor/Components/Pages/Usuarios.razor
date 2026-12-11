@@ -1,0 +1,139 @@
+@page "/usuarios"
+@rendermode RenderMode.InteractiveServer
+@using FitCRModels.Enums
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Usuarios</PageTitle>
+
+<main class="panel usuarios">
+    <h1>Usuarios</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.InformationService.UsuarioActual.Rol != Rol.Administrador)
+    {
+        <p>Esta pantalla es del administrador.</p>
+        <a href="/menu">Volver al menú</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p>Todavía no hay usuarios.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <p class="@(this.Exito ? "resultado" : "mensaje")">@this.Mensaje</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre de usuario</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Nombre</td>
+                        <td>@fila.NombreUsuario</td>
+                        <td>@fila.Estado</td>
+                        <td>
+                            <button type="button" @onclick="() => Reiniciar(fila.Id)">Reiniciar</button>
+                            @if (fila.Activo)
+                            {
+                                <button type="button" @onclick="() => Desactivar(fila.Id)">Desactivar</button>
+                            }
+                            else
+                            {
+                                <button type="button" @onclick="() => Activar(fila.Id)">Activar</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private UsuarioController Controlador { get; set; } = default!;
+
+    private List<FilaUsuario> Filas { get; set; } = new();
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool Exito { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new UsuarioController(this.InformationService);
+        if (this.InformationService.UsuarioActual == null || this.InformationService.UsuarioActual.Rol != Rol.Administrador)
+        {
+            return;
+        }
+
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaUsuario>();
+        foreach (var usuario in this.Controlador.ObtenerBasicos())
+        {
+            this.Filas.Add(new FilaUsuario
+            {
+                Id = usuario.Id,
+                Nombre = usuario.Nombre + " " + usuario.Apellidos,
+                NombreUsuario = usuario.NombreUsuario,
+                Estado = usuario.Activo == 0 ? "Inactivo" : "Activo",
+                Activo = usuario.Activo != 0
+            });
+        }
+    }
+
+    private void Reiniciar(string id)
+    {
+        this.Exito = this.Controlador.ReiniciarContrasena(id);
+        this.Mensaje = this.Controlador.Mensaje;
+        this.Cargar();
+    }
+
+    private void Desactivar(string id)
+    {
+        this.Exito = this.Controlador.Desactivar(id);
+        this.Mensaje = this.Controlador.Mensaje;
+        this.Cargar();
+    }
+
+    private void Activar(string id)
+    {
+        this.Exito = this.Controlador.Activar(id);
+        this.Mensaje = this.Controlador.Mensaje;
+        this.Cargar();
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaUsuario
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string Nombre { get; set; } = string.Empty;
+
+        public string NombreUsuario { get; set; } = string.Empty;
+
+        public string Estado { get; set; } = string.Empty;
+
+        public bool Activo { get; set; }
+    }
+}
