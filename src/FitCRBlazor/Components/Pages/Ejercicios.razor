@@ -1,0 +1,216 @@
+@page "/ejercicios/{IdRutina}"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Ejercicios</PageTitle>
+
+<main class="panel ejercicios">
+    <h1>@this.Titulo</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (!this.RutinaEncontrada)
+    {
+        <p>Selecciona una rutina tuya.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <label for="nombre">Nombre</label>
+        <input id="nombre" @bind="Nombre" @bind:event="oninput" />
+
+        <div class="medidas">
+            <div>
+                <label for="series">Series</label>
+                <input id="series" @bind="Series" @bind:event="oninput" />
+            </div>
+            <div>
+                <label for="repeticiones">Repeticiones</label>
+                <input id="repeticiones" @bind="Repeticiones" @bind:event="oninput" />
+            </div>
+            <div>
+                <label for="peso">Peso en kg</label>
+                <input id="peso" @bind="Peso" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <div class="acciones">
+            <button type="button" @onclick="Agregar">Agregar</button>
+            <button type="button" @onclick="Actualizar">Actualizar</button>
+        </div>
+        <p class="@(this.EsExito ? "resultado" : "mensaje")">@this.Mensaje</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Series</th>
+                    <th>Repeticiones</th>
+                    <th>Peso recomendado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr class="@(fila.Id == this.IdSeleccionado ? "elegida" : null)">
+                        <td>@fila.Nombre</td>
+                        <td>@fila.Series</td>
+                        <td>@fila.Repeticiones</td>
+                        <td>@fila.Peso</td>
+                        <td><button type="button" @onclick="() => this.Elegir(fila)">Elegir</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="acciones">
+            <button type="button" @onclick="Cerrar">Cerrar</button>
+            <button type="button" @onclick="AbrirProgreso">Progreso</button>
+        </div>
+    }
+</main>
+
+@code {
+    [Parameter]
+    public string IdRutina { get; set; } = string.Empty;
+
+    private EjercicioController Controlador { get; set; } = null!;
+
+    private string Titulo { get; set; } = "Ejercicios";
+
+    private bool RutinaEncontrada { get; set; }
+
+    private List<FilaEjercicio> Filas { get; set; } = new();
+
+    private string Nombre { get; set; } = string.Empty;
+
+    private string Series { get; set; } = string.Empty;
+
+    private string Repeticiones { get; set; } = string.Empty;
+
+    private string Peso { get; set; } = string.Empty;
+
+    private string IdSeleccionado { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool EsExito { get; set; }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new EjercicioController(this.InformationService);
+        var entrenador = this.InformationService.UsuarioActual as FitCRModels.Entrenador;
+        if (entrenador == null)
+        {
+            return;
+        }
+
+        foreach (var rutina in this.InformationService.Rutinas)
+        {
+            if (rutina.Id == this.IdRutina && rutina.IdEntrenador == entrenador.Id)
+            {
+                this.RutinaEncontrada = true;
+                this.Titulo = "Ejercicios de " + rutina.Nombre;
+                break;
+            }
+        }
+
+        if (this.RutinaEncontrada)
+        {
+            this.Cargar();
+        }
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaEjercicio>();
+        foreach (var ejercicio in this.Controlador.ObtenerPorRutina(this.IdRutina))
+        {
+            this.Filas.Add(new FilaEjercicio
+            {
+                Id = ejercicio.Id,
+                Nombre = ejercicio.Nombre,
+                Series = ejercicio.Series.ToString(CultureInfo.InvariantCulture),
+                Repeticiones = ejercicio.Repeticiones.ToString(CultureInfo.InvariantCulture),
+                Peso = ejercicio.PesoRecomendado.ToString(CultureInfo.InvariantCulture)
+            });
+        }
+    }
+
+    private void Agregar()
+    {
+        this.EsExito = this.Controlador.Registrar(this.IdRutina, this.Nombre, this.Series, this.Repeticiones, this.Peso);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.EsExito)
+        {
+            this.Nombre = string.Empty;
+            this.Series = string.Empty;
+            this.Repeticiones = string.Empty;
+            this.Peso = string.Empty;
+            this.IdSeleccionado = string.Empty;
+            this.Cargar();
+        }
+    }
+
+    private void Elegir(FilaEjercicio fila)
+    {
+        this.IdSeleccionado = fila.Id;
+        this.Nombre = fila.Nombre;
+        this.Series = fila.Series;
+        this.Repeticiones = fila.Repeticiones;
+        this.Peso = fila.Peso;
+    }
+
+    private void Actualizar()
+    {
+        if (this.IdSeleccionado == string.Empty)
+        {
+            this.EsExito = false;
+            this.Mensaje = "Selecciona un ejercicio.";
+            return;
+        }
+
+        this.EsExito = this.Controlador.Actualizar(this.IdSeleccionado, this.Nombre, this.Series, this.Repeticiones, this.Peso);
+        this.Mensaje = this.Controlador.Mensaje;
+        if (this.EsExito)
+        {
+            this.Cargar();
+        }
+    }
+
+    private void AbrirProgreso()
+    {
+        if (this.IdSeleccionado == string.Empty)
+        {
+            this.EsExito = false;
+            this.Mensaje = "Selecciona un ejercicio.";
+            return;
+        }
+
+        this.NavigationManager.NavigateTo("/anotar/" + this.IdSeleccionado);
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/rutina");
+    }
+
+    private sealed class FilaEjercicio
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Series { get; set; } = string.Empty;
+
+        public string Repeticiones { get; set; } = string.Empty;
+
+        public string Peso { get; set; } = string.Empty;
+    }
+}
