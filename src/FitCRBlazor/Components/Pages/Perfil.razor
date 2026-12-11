@@ -1,0 +1,140 @@
+@page "/perfil"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Mi perfil</PageTitle>
+
+<main class="panel perfil">
+    <h1>Mi perfil</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <p>@this.InformationService.UsuarioActual.Nombre @this.InformationService.UsuarioActual.Apellidos</p>
+        <p>Usuario: @this.InformationService.UsuarioActual.NombreUsuario</p>
+        <p>Nacimiento: @this.FechaNacimiento</p>
+        <p>Edad: @this.InformationService.UsuarioActual.Edad</p>
+        <p>@this.InformationService.UsuarioActual.DescribirRol()</p>
+
+        @if (this.EsEntrenador)
+        {
+            <label for="tipo">Tipo</label>
+            <select id="tipo" @bind="Tipo">
+                <option value="0">Personal</option>
+                <option value="1">General</option>
+            </select>
+            <button type="button" @onclick="CambiarTipo">Cambiar tipo</button>
+        }
+
+        <label for="correo">Correo</label>
+        <input id="correo" @bind="Correo" @bind:event="oninput" />
+
+        <label for="peso">Peso en kilogramos</label>
+        <input id="peso" @bind="Peso" @bind:event="oninput" />
+
+        <label for="altura">Estatura en centímetros</label>
+        <input id="altura" @bind="Altura" @bind:event="oninput" />
+
+        <p>IMC: @this.InformationService.UsuarioActual.Imc.ToString("0.00", CultureInfo.InvariantCulture)</p>
+
+        <div class="acciones">
+            <button type="button" @onclick="Guardar">Guardar</button>
+            <button type="button" @onclick="Cerrar">Cerrar</button>
+        </div>
+        <p class="@(this.Guardado ? "resultado" : "mensaje")">@this.Mensaje</p>
+    }
+</main>
+
+@code {
+    private UsuarioController Controlador { get; set; } = null!;
+
+    private EntrenadorController EntrenadoresControl { get; set; } = null!;
+
+    private string Correo { get; set; } = string.Empty;
+
+    private int Tipo { get; set; }
+
+    private bool EsEntrenador => this.InformationService.UsuarioActual is Entrenador;
+
+    private string Peso { get; set; } = string.Empty;
+
+    private string Altura { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private bool Guardado { get; set; }
+
+    private string FechaNacimiento
+    {
+        get
+        {
+            var fecha = this.InformationService.UsuarioActual?.FechaNacimiento;
+            if (fecha == null)
+            {
+                return string.Empty;
+            }
+
+            return fecha.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new UsuarioController(this.InformationService);
+        this.EntrenadoresControl = new EntrenadorController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        var actual = this.InformationService.UsuarioActual;
+        if (actual == null)
+        {
+            return;
+        }
+
+        this.Correo = actual.Correo;
+        this.Peso = actual.Peso.ToString(CultureInfo.InvariantCulture);
+        this.Altura = actual.Altura.ToString(CultureInfo.InvariantCulture);
+        if (actual is Entrenador entrenador)
+        {
+            this.Tipo = (int)entrenador.Tipo;
+        }
+    }
+
+    private void Guardar()
+    {
+        if (this.EsEntrenador)
+        {
+            this.Guardado = this.EntrenadoresControl.GuardarPerfil(this.Correo, this.Peso, this.Altura, this.Tipo);
+            this.Mensaje = this.EntrenadoresControl.Mensaje;
+        }
+        else
+        {
+            this.Guardado = this.Controlador.ActualizarPerfil(this.Correo, this.Peso, this.Altura);
+            this.Mensaje = this.Controlador.Mensaje;
+        }
+
+        if (this.Guardado)
+        {
+            this.Cargar();
+        }
+    }
+
+    private void CambiarTipo()
+    {
+        this.Guardado = this.EntrenadoresControl.CambiarTipo(this.Tipo);
+        this.Mensaje = this.EntrenadoresControl.Mensaje;
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+}
