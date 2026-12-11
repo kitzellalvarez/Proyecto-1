@@ -1,0 +1,59 @@
+@page "/factura/{IdMensualidad}"
+@rendermode RenderMode.InteractiveServer
+@using System.Globalization
+@using FitCRModels.Enums
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Factura</PageTitle>
+
+<main class="panel factura">
+    <h1>Factura</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.InformationService.UsuarioActual.Rol != Rol.Administrador)
+    {
+        <p>Esta pantalla es del administrador.</p>
+        <a href="/menu">Volver al menú</a>
+    }
+    else if (this.Documento == null)
+    {
+        <p>No hay una factura para ese cobro.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <p>@this.Documento.Numero</p>
+        <p>Fecha: @this.Documento.FechaEmision.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</p>
+        <p>Monto: @this.Documento.Monto.ToString("0", CultureInfo.InvariantCulture) colones</p>
+        <p>@this.Documento.Detalle</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    [Parameter]
+    public string IdMensualidad { get; set; } = string.Empty;
+
+    private Factura? Documento { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (this.InformationService.UsuarioActual == null || this.InformationService.UsuarioActual.Rol != Rol.Administrador)
+        {
+            return;
+        }
+
+        var controlador = new FacturaController(this.InformationService);
+        this.Documento = controlador.ObtenerOEmitir(this.IdMensualidad);
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/mensualidades");
+    }
+}
