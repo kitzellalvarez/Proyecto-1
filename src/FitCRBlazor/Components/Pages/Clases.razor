@@ -1,0 +1,84 @@
+@page "/clases"
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Clases</PageTitle>
+
+<main class="panel clases">
+    <h1>Clases</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p>Todavía no hay clases.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Clase</th>
+                    <th>Horario</th>
+                    <th>Entrenador</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Nombre</td>
+                        <td>@fila.Horario</td>
+                        <td>@fila.Entrenador</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private ClaseController Controlador { get; set; } = null!;
+
+    private List<FilaClase> Filas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new ClaseController(this.InformationService);
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaClase>();
+        foreach (var clase in this.Controlador.ObtenerTodas())
+        {
+            this.Filas.Add(new FilaClase
+            {
+                Nombre = clase.ObtenerNombre(),
+                Horario = clase.Horario,
+                Entrenador = this.Controlador.NombreDelEntrenador(clase.IdEntrenador)
+            });
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaClase
+    {
+        public string Nombre { get; set; } = string.Empty;
+
+        public string Horario { get; set; } = string.Empty;
+
+        public string Entrenador { get; set; } = string.Empty;
+    }
+}
