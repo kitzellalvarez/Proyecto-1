@@ -1,0 +1,61 @@
+@page "/"
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject LoginController LoginController
+
+<PageTitle>Fit.CR</PageTitle>
+
+<main class="panel">
+    <h1>Fit.CR</h1>
+
+    <label for="usuario">Usuario o correo</label>
+    <input id="usuario" @bind="Usuario" @bind:event="oninput" />
+
+    <label for="contrasena">Contraseña</label>
+    <input id="contrasena" type="password" @bind="Contrasena" @bind:event="oninput" />
+
+    <button type="button" @onclick="Ingresar">Ingresar</button>
+    <p class="mensaje">@Mensaje</p>
+    <button type="button" @onclick="Registrarse">Registrarse</button>
+    <button type="button" @onclick="RegistrarEntrenador">Registrar entrenador</button>
+</main>
+
+@code {
+    private string Usuario { get; set; } = string.Empty;
+
+    private string Contrasena { get; set; } = string.Empty;
+
+    private string Mensaje { get; set; } = string.Empty;
+
+    private void Ingresar()
+    {
+        var mensajeError = this.LoginController.InformationService.MensajeError;
+        if (!string.IsNullOrEmpty(mensajeError))
+        {
+            this.Mensaje = mensajeError;
+            return;
+        }
+
+        var ingresoCorrecto = this.LoginController.Ingresar(this.Usuario, this.Contrasena);
+        var actual = this.LoginController.InformationService.UsuarioActual;
+        if (ingresoCorrecto && actual != null)
+        {
+            this.NavigationManager.NavigateTo("/menu");
+            return;
+        }
+
+        this.Mensaje = string.IsNullOrEmpty(this.LoginController.Mensaje)
+            ? "Usuario o contraseña incorrectos."
+            : this.LoginController.Mensaje;
+    }
+
+    private void Registrarse()
+    {
+        this.NavigationManager.NavigateTo("/registro");
+    }
+
+    private void RegistrarEntrenador()
+    {
+        this.NavigationManager.NavigateTo("/registro-entrenador");
+    }
+}
