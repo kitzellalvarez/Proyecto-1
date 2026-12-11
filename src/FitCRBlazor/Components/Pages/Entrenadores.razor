@@ -1,0 +1,65 @@
+@page "/entrenadores"
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Entrenadores</PageTitle>
+
+<main class="panel lista">
+    <h1>Entrenadores</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.Lista.Count == 0)
+    {
+        <p>No hay entrenadores registrados.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellidos</th>
+                    <th>Correo</th>
+                    <th>Usuario</th>
+                    <th>Tipo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entrenador in this.Lista)
+                {
+                    <tr>
+                        <td>@entrenador.Nombre</td>
+                        <td>@entrenador.Apellidos</td>
+                        <td>@entrenador.Correo</td>
+                        <td>@entrenador.NombreUsuario</td>
+                        <td>@entrenador.DescribirRol()</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private EntrenadorController Controlador { get; set; } = null!;
+
+    private List<Entrenador> Lista { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new EntrenadorController(this.InformationService);
+        this.Lista = this.Controlador.ObtenerEntrenadores();
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+}
