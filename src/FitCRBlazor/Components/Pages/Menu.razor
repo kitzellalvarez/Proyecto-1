@@ -1,0 +1,174 @@
+@page "/menu"
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@using FitCRModels.Enums
+@inject InformationService InformationService
+
+<PageTitle>Fit.CR</PageTitle>
+
+<main class="panel @this.ClaseDelMenu">
+    <h1>Fit.CR</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else
+    {
+        <h2>Hola, @this.InformationService.UsuarioActual.Nombre</h2>
+        <p>@this.InformationService.UsuarioActual.Nombre @this.InformationService.UsuarioActual.Apellidos</p>
+        <p>@this.InformationService.UsuarioActual.NombreUsuario</p>
+        <p>@this.InformationService.UsuarioActual.DescribirRol()</p>
+
+        <div class="opciones">
+            @if (this.EsAdministrador)
+            {
+                <button type="button" @onclick="AbrirMensualidades">Mensualidades</button>
+                <button type="button" @onclick="AbrirUsuarios">Usuarios</button>
+            }
+            else if (this.EsPersonal)
+            {
+                <button type="button" @onclick="AbrirPerfil">Mi perfil</button>
+                <button type="button" @onclick="AbrirEntrenadores">Entrenadores</button>
+                <button type="button" @onclick="AbrirRutina">Nueva rutina</button>
+                <button type="button" @onclick="AbrirAvisos">Mis avisos</button>
+            }
+            else if (this.EsEntrenador)
+            {
+                <button type="button" @onclick="AbrirPerfil">Mi perfil</button>
+                <button type="button" @onclick="AbrirEntrenadores">Entrenadores</button>
+                <button type="button" @onclick="AbrirNuevaClase">Nueva clase</button>
+                <button type="button" @onclick="AbrirAvisos">Mis avisos</button>
+            }
+            else
+            {
+                <button type="button" @onclick="AbrirPerfil">Mi perfil</button>
+                <button type="button" @onclick="AbrirEntrenadores">Entrenadores</button>
+                <button type="button" @onclick="AbrirProgreso">Mi progreso</button>
+                <button type="button" @onclick="AbrirVisitas">Registrar visita</button>
+                <button type="button" @onclick="AbrirMediciones">Registrar medición</button>
+                <button type="button" @onclick="AbrirMetas">Registrar meta</button>
+                <button type="button" @onclick="AbrirInsignias">Mis insignias</button>
+                <button type="button" @onclick="AbrirClases">Clases</button>
+                <button type="button" @onclick="AbrirAvisos">Mis avisos</button>
+                <button type="button" @onclick="AbrirRutinas">Mis rutinas</button>
+                <button type="button" @onclick="AbrirHistorial">Historial de peso</button>
+                <button type="button" @onclick="AbrirEstadisticas">Estadísticas</button>
+            }
+            <button type="button" class="ancho" @onclick="Salir">Salir</button>
+        </div>
+    }
+</main>
+
+@code {
+    private bool EsEntrenador => this.InformationService.UsuarioActual is Entrenador;
+
+    private bool EsPersonal => this.InformationService.UsuarioActual is Entrenador entrenador && entrenador.Tipo == TipoEntrenador.Personal;
+
+    private bool EsAdministrador => this.InformationService.UsuarioActual?.Rol == Rol.Administrador;
+
+    private string ClaseDelMenu
+    {
+        get
+        {
+            if (this.InformationService.UsuarioActual == null)
+            {
+                return string.Empty;
+            }
+
+            if (this.EsAdministrador)
+            {
+                return "menu administrador";
+            }
+
+            return this.EsEntrenador ? "menu entrenador" : "menu";
+        }
+    }
+
+    private void AbrirPerfil()
+    {
+        this.NavigationManager.NavigateTo("/perfil");
+    }
+
+    private void AbrirEntrenadores()
+    {
+        this.NavigationManager.NavigateTo("/entrenadores");
+    }
+
+    private void AbrirProgreso()
+    {
+        this.NavigationManager.NavigateTo("/progreso");
+    }
+
+    private void AbrirVisitas()
+    {
+        this.NavigationManager.NavigateTo("/visitas");
+    }
+
+    private void AbrirMediciones()
+    {
+        this.NavigationManager.NavigateTo("/mediciones");
+    }
+
+    private void AbrirMetas()
+    {
+        this.NavigationManager.NavigateTo("/metas");
+    }
+
+    private void AbrirInsignias()
+    {
+        this.NavigationManager.NavigateTo("/insignias");
+    }
+
+    private void AbrirClases()
+    {
+        this.NavigationManager.NavigateTo("/clases");
+    }
+
+    private void AbrirAvisos()
+    {
+        this.NavigationManager.NavigateTo("/avisos");
+    }
+
+    private void AbrirRutinas()
+    {
+        this.NavigationManager.NavigateTo("/rutinas");
+    }
+
+    private void AbrirHistorial()
+    {
+        this.NavigationManager.NavigateTo("/historial");
+    }
+
+    private void AbrirEstadisticas()
+    {
+        this.NavigationManager.NavigateTo("/estadisticas");
+    }
+
+    private void AbrirRutina()
+    {
+        this.NavigationManager.NavigateTo("/rutina");
+    }
+
+    private void AbrirNuevaClase()
+    {
+        this.NavigationManager.NavigateTo("/nueva-clase");
+    }
+
+    private void AbrirMensualidades()
+    {
+        this.NavigationManager.NavigateTo("/mensualidades");
+    }
+
+    private void AbrirUsuarios()
+    {
+        this.NavigationManager.NavigateTo("/usuarios");
+    }
+
+    private void Salir()
+    {
+        this.InformationService.UsuarioActual = null;
+        this.NavigationManager.NavigateTo("/");
+    }
+}
