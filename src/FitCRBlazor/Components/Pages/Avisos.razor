@@ -1,0 +1,91 @@
+@page "/avisos"
+@using System.Globalization
+@rendermode RenderMode.InteractiveServer
+@inject NavigationManager NavigationManager
+@inject InformationService InformationService
+
+<PageTitle>Mis avisos</PageTitle>
+
+<main class="panel avisos">
+    <h1>Mis avisos</h1>
+
+    @if (this.InformationService.UsuarioActual == null)
+    {
+        <p>No hay una sesión activa.</p>
+        <a href="/">Volver al ingreso</a>
+    }
+    else if (this.Filas.Count == 0)
+    {
+        <p>Todavía no hay avisos.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Mensaje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in this.Filas)
+                {
+                    <tr>
+                        <td>@fila.Fecha</td>
+                        <td>@fila.Tipo</td>
+                        <td>@fila.Mensaje</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
+</main>
+
+@code {
+    private NotificacionController Controlador { get; set; } = null!;
+
+    private List<FilaAviso> Filas { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        this.Controlador = new NotificacionController(this.InformationService);
+        this.Controlador.AsegurarAvisosDeInsignias();
+        this.Controlador.AsegurarAvisosDeIncumplimiento();
+        this.Controlador.AsegurarAvisosDeRutinasPorVencer();
+        this.Controlador.AsegurarAvisosDeMedicionesProximas();
+        this.Controlador.AsegurarAvisoDeDescanso();
+        this.Controlador.AsegurarAvisoDeMensualidad();
+        this.Cargar();
+    }
+
+    private void Cargar()
+    {
+        this.Filas = new List<FilaAviso>();
+        foreach (var aviso in this.Controlador.ObtenerDelUsuarioActual())
+        {
+            this.Filas.Add(new FilaAviso
+            {
+                Fecha = aviso.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                Tipo = aviso.ObtenerNombre(),
+                Mensaje = aviso.Mensaje
+            });
+        }
+    }
+
+    private void Cerrar()
+    {
+        this.NavigationManager.NavigateTo("/menu");
+    }
+
+    private sealed class FilaAviso
+    {
+        public string Fecha { get; set; } = string.Empty;
+
+        public string Tipo { get; set; } = string.Empty;
+
+        public string Mensaje { get; set; } = string.Empty;
+    }
+}
