@@ -54,13 +54,7 @@ namespace FitCRController
                     continue;
                 }
 
-                var dia = usuario.DiaCobro;
-                if (dia < 1 || dia > 28)
-                {
-                    dia = 1;
-                }
-
-                var fecha = new DateTime(hoy.Year, hoy.Month, dia);
+                var fecha = usuario.FechaDeCobro(hoy.Year, hoy.Month);
                 if (this.YaExiste(usuario.Id, fecha))
                 {
                     continue;
