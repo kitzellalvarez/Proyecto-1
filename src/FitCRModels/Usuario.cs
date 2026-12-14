@@ -122,6 +122,27 @@ namespace FitCRModels
         }
 
         /// <summary>
+        /// Día de cobro entre 1 y 28. Si el valor guardado está fuera de ese rango, se usa el día 1.
+        /// </summary>
+        public int DiaDeCobroValido()
+        {
+            if (this.DiaCobro < 1 || this.DiaCobro > 28)
+            {
+                return 1;
+            }
+
+            return this.DiaCobro;
+        }
+
+        /// <summary>
+        /// Fecha de cobro de un mes, a las 00:00 y sin zona horaria.
+        /// </summary>
+        public DateTime FechaDeCobro(int anio, int mes)
+        {
+            return new DateTime(anio, mes, this.DiaDeCobroValido(), 0, 0, 0, DateTimeKind.Unspecified);
+        }
+
+        /// <summary>
         /// Devuelve la fila CSV de este usuario, en el mismo orden del constructor.
         /// </summary>
         public override string ToString()
