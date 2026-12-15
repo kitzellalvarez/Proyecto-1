@@ -48,8 +48,8 @@ namespace FitCRController
             nombreUsuario = nombreUsuario.Trim();
             contrasena = contrasena.Trim();
             fechaNacimiento = fechaNacimiento.Trim();
-            var pesoTexto = this.TextoMedida(peso);
-            var alturaTexto = this.TextoMedida(altura);
+            var pesoTexto = TextoMedida(peso);
+            var alturaTexto = TextoMedida(altura);
 
             if (nombre == string.Empty || apellidos == string.Empty || correo == string.Empty || nombreUsuario == string.Empty || contrasena == string.Empty || fechaNacimiento == string.Empty)
             {
@@ -156,8 +156,8 @@ namespace FitCRController
             }
 
             correo = correo.Trim();
-            var pesoTexto = this.TextoMedida(peso);
-            var alturaTexto = this.TextoMedida(altura);
+            var pesoTexto = TextoMedida(peso);
+            var alturaTexto = TextoMedida(altura);
 
             if (correo == string.Empty || peso.Trim() == string.Empty || altura.Trim() == string.Empty)
             {
@@ -240,7 +240,7 @@ namespace FitCRController
             return false;
         }
 
-        private string TextoMedida(string texto)
+        private static string TextoMedida(string texto)
         {
             var limpio = texto.Trim().Replace(',', '.');
             if (limpio == string.Empty)
