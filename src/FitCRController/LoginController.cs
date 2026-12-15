@@ -40,7 +40,7 @@ namespace FitCRController
 
             foreach (var usuario in this.InformationService.Usuarios)
             {
-                if (this.Coincide(usuario, nombreUsuario, contrasena))
+                if (Coincide(usuario, nombreUsuario, contrasena))
                 {
                     return this.Entrar(usuario);
                 }
@@ -48,7 +48,7 @@ namespace FitCRController
 
             foreach (var entrenador in this.InformationService.Entrenadores)
             {
-                if (this.Coincide(entrenador, nombreUsuario, contrasena))
+                if (Coincide(entrenador, nombreUsuario, contrasena))
                 {
                     return this.Entrar(entrenador);
                 }
@@ -69,7 +69,7 @@ namespace FitCRController
             return true;
         }
 
-        private bool Coincide(Usuario persona, string nombreUsuario, string contrasena)
+        private static bool Coincide(Usuario persona, string nombreUsuario, string contrasena)
         {
             var usuarioCoincide = persona.NombreUsuario == nombreUsuario || persona.Correo == nombreUsuario;
             return usuarioCoincide && persona.Contrasena == contrasena;
