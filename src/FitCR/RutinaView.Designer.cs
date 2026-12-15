@@ -65,7 +65,7 @@ namespace FitCR
             this.LblInicio.AutoSize = true;
             this.LblInicio.Location = new Point(24, 168);
             this.LblInicio.Name = "LblInicio";
-            this.LblInicio.Text = "Fecha de inicio (aaaa-mm-dd)";
+            this.LblInicio.Text = "Fecha de inicio";
 
             this.DtpInicio.Format = DateTimePickerFormat.Custom;
             this.DtpInicio.CustomFormat = "yyyy-MM-dd";
@@ -77,7 +77,7 @@ namespace FitCR
             this.LblFin.AutoSize = true;
             this.LblFin.Location = new Point(244, 168);
             this.LblFin.Name = "LblFin";
-            this.LblFin.Text = "Fecha de fin (aaaa-mm-dd)";
+            this.LblFin.Text = "Fecha de fin";
 
             this.DtpFin.Format = DateTimePickerFormat.Custom;
             this.DtpFin.CustomFormat = "yyyy-MM-dd";
