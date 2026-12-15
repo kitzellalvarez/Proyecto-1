@@ -9,6 +9,9 @@ namespace FitCRController
     /// </summary>
     public class VisitaController
     {
+        private const int VisitasParaDescansar = 5;
+        private const int PersonasEnElRanking = 10;
+
         /// <summary>
         /// Crea el controlador con el servicio que contiene las visitas.
         /// </summary>
@@ -87,16 +90,13 @@ namespace FitCRController
         /// </summary>
         public string TextoDeLaSemana()
         {
-            var inicio = InicioDeSemana(DateTime.Today);
-            var fin = inicio.AddDays(6);
-            var cantidad = this.ContarEntre(inicio, fin);
-            var rango = inicio.ToString("yyyy-MM-dd") + " a " + fin.ToString("yyyy-MM-dd");
-            if (cantidad >= 5)
+            var actual = this.InformationService.UsuarioActual;
+            if (actual == null)
             {
-                return "Ya van " + cantidad + " visitas del " + rango + ". Conviene descansar.";
+                return TextoDeCantidad(0);
             }
 
-            return "Visitas del " + rango + ": " + cantidad + ".";
+            return this.TextoDeLaSemanaDe(actual.Id);
         }
 
         /// <summary>
@@ -104,20 +104,30 @@ namespace FitCRController
         /// </summary>
         public string TextoDeDescanso()
         {
-            var inicio = InicioDeSemana(DateTime.Today);
-            var fin = inicio.AddDays(6);
-            if (this.ContarEntre(inicio, fin) < 5)
+            var actual = this.InformationService.UsuarioActual;
+            if (actual == null || actual.Rol != Rol.Basico)
             {
                 return string.Empty;
             }
 
-            return "Ya llegaste a 5 visitas del " + inicio.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " al " + fin.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ". Conviene descansar.";
+            return this.TextoDeDescansoDe(actual.Id);
         }
 
         private int ContarEntre(DateTime inicio, DateTime fin)
         {
+            var actual = this.InformationService.UsuarioActual;
+            if (actual == null)
+            {
+                return 0;
+            }
+
+            return this.ContarEntre(actual.Id, inicio, fin);
+        }
+
+        private int ContarEntre(string idUsuario, DateTime inicio, DateTime fin)
+        {
             var cantidad = 0;
-            foreach (var visita in this.ObtenerDelUsuarioActual())
+            foreach (var visita in this.ObtenerDe(idUsuario))
             {
                 if (visita.Fecha.Date >= inicio.Date && visita.Fecha.Date <= fin.Date)
                 {
@@ -160,16 +170,7 @@ namespace FitCRController
         /// </summary>
         public int ContarDe(string idUsuario, DateTime inicio, DateTime fin)
         {
-            var cantidad = 0;
-            foreach (var visita in this.InformationService.Visitas)
-            {
-                if (visita.IdUsuario == idUsuario && visita.Fecha.Date >= inicio.Date && visita.Fecha.Date <= fin.Date)
-                {
-                    cantidad++;
-                }
-            }
-
-            return cantidad;
+            return this.ContarEntre(idUsuario, inicio, fin);
         }
 
         private List<Usuario> OrdenarPorVisitas(DateTime inicio, DateTime fin, bool masVisitasPrimero)
@@ -201,7 +202,7 @@ namespace FitCRController
                 }
             }
 
-            while (personas.Count > 10)
+            while (personas.Count > PersonasEnElRanking)
             {
                 personas.RemoveAt(personas.Count - 1);
             }
@@ -244,14 +245,76 @@ namespace FitCRController
         }
 
         /// <summary>
-        /// Anota una visita de la persona que inició sesión y la guarda en el archivo.
+        /// Devuelve las visitas de un usuario básico.
         /// </summary>
-        public bool Registrar(string fecha)
+        public List<VisitaGimnasio> ObtenerDe(string idUsuario)
+        {
+            var resultado = new List<VisitaGimnasio>();
+            foreach (var visita in this.InformationService.Visitas)
+            {
+                if (visita.IdUsuario == idUsuario)
+                {
+                    resultado.Add(visita);
+                }
+            }
+
+            return resultado;
+        }
+
+        /// <summary>
+        /// Texto de la semana de un usuario. Pide descanso cuando ya hay 5 visitas o más.
+        /// </summary>
+        public string TextoDeLaSemanaDe(string idUsuario)
+        {
+            var inicio = InicioDeSemana(DateTime.Today);
+            var fin = inicio.AddDays(6);
+            return TextoDeCantidad(this.ContarEntre(idUsuario, inicio, fin));
+        }
+
+        private static string TextoDeCantidad(int cantidad)
+        {
+            var inicio = InicioDeSemana(DateTime.Today);
+            var fin = inicio.AddDays(6);
+            var rango = inicio.ToString("yyyy-MM-dd") + " a " + fin.ToString("yyyy-MM-dd");
+            if (cantidad >= VisitasParaDescansar)
+            {
+                return "Ya van " + cantidad + " visitas del " + rango + ". Conviene descansar.";
+            }
+
+            return "Visitas del " + rango + ": " + cantidad + ".";
+        }
+
+        /// <summary>
+        /// Texto del aviso de descanso de un usuario. Queda vacío si la semana tiene menos de 5 visitas.
+        /// </summary>
+        public string TextoDeDescansoDe(string idUsuario)
+        {
+            var inicio = InicioDeSemana(DateTime.Today);
+            var fin = inicio.AddDays(6);
+            if (this.ContarEntre(idUsuario, inicio, fin) < VisitasParaDescansar)
+            {
+                return string.Empty;
+            }
+
+            return "Ya llegaste a " + VisitasParaDescansar + " visitas del " + inicio.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " al " + fin.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ". Conviene descansar.";
+        }
+
+        /// <summary>
+        /// El administrador anota la visita de un usuario básico y la guarda.
+        /// </summary>
+        public bool Registrar(string idUsuario, string fecha)
         {
             var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual.Rol != Rol.Basico)
+            if (actual == null || actual.Rol != Rol.Administrador)
             {
-                this.Mensaje = "Solo un usuario básico puede registrar su visita.";
+                this.Mensaje = "Solo el administrador puede registrar una visita.";
+                return false;
+            }
+
+            var usuario = this.BuscarBasico(idUsuario);
+            if (usuario == null)
+            {
+                this.Mensaje = "Selecciona un usuario.";
                 return false;
             }
 
@@ -276,14 +339,14 @@ namespace FitCRController
 
             foreach (var visita in this.InformationService.Visitas)
             {
-                if (visita.IdUsuario == actual.Id && visita.Fecha.Date == dia.Date)
+                if (visita.IdUsuario == usuario.Id && visita.Fecha.Date == dia.Date)
                 {
-                    this.Mensaje = "Ya registraste una visita en esa fecha.";
+                    this.Mensaje = "Ese usuario ya tiene una visita en esa fecha.";
                     return false;
                 }
             }
 
-            var nueva = new VisitaGimnasio(this.SiguienteId(), actual.Id, fecha);
+            var nueva = new VisitaGimnasio(this.SiguienteId(), usuario.Id, fecha);
             this.InformationService.Visitas.Add(nueva);
 
             if (!this.InformationService.GuardarVisitas())
@@ -294,8 +357,26 @@ namespace FitCRController
             }
 
             this.Mensaje = "Visita registrada.";
-            new NotificacionController(this.InformationService).AsegurarAvisoDeDescanso();
+            new NotificacionController(this.InformationService).AsegurarAvisoDeDescansoDe(usuario.Id);
             return true;
+        }
+
+        private Usuario? BuscarBasico(string idUsuario)
+        {
+            if (string.IsNullOrWhiteSpace(idUsuario))
+            {
+                return null;
+            }
+
+            foreach (var persona in this.InformationService.Usuarios)
+            {
+                if (persona.Id == idUsuario && persona.Rol == Rol.Basico)
+                {
+                    return persona;
+                }
+            }
+
+            return null;
         }
 
         private string SiguienteId()
