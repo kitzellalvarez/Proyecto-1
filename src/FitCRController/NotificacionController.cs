@@ -9,6 +9,9 @@ namespace FitCRController
     /// </summary>
     public class NotificacionController
     {
+        private const int DiasDeAvisoDeRutina = 30;
+        private const int DiasSinMedicion = 30;
+
         /// <summary>
         /// Crea el controlador con el servicio que contiene los avisos y las insignias.
         /// </summary>
@@ -51,43 +54,7 @@ namespace FitCRController
         /// </summary>
         public void AsegurarAvisosDeInsignias()
         {
-            var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual.Rol != Rol.Basico)
-            {
-                return;
-            }
-
-            var creadas = new List<Notificacion>();
-            foreach (var insignia in this.InformationService.Insignias)
-            {
-                if (insignia.IdUsuario != actual.Id || insignia.EsDeIncumplimiento())
-                {
-                    continue;
-                }
-
-                var mensaje = ("Obtuviste la insignia " + insignia.ObtenerNombre() + ".").Replace(',', ' ');
-                if (this.YaExiste(actual.Id, TipoNotificacion.InsigniaObtenida, mensaje))
-                {
-                    continue;
-                }
-
-                var aviso = new Notificacion(this.SiguienteId(creadas), actual.Id, ((int)TipoNotificacion.InsigniaObtenida).ToString(CultureInfo.InvariantCulture), insignia.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
-                this.InformationService.Notificaciones.Add(aviso);
-                creadas.Add(aviso);
-            }
-
-            if (creadas.Count == 0)
-            {
-                return;
-            }
-
-            if (!this.InformationService.GuardarNotificaciones())
-            {
-                foreach (var aviso in creadas)
-                {
-                    this.InformationService.Notificaciones.Remove(aviso);
-                }
-            }
+            this.AsegurarAvisosDeInsignia(false, TipoNotificacion.InsigniaObtenida);
         }
 
         /// <summary>
@@ -95,43 +62,7 @@ namespace FitCRController
         /// </summary>
         public void AsegurarAvisosDeIncumplimiento()
         {
-            var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual.Rol != Rol.Basico)
-            {
-                return;
-            }
-
-            var creadas = new List<Notificacion>();
-            foreach (var insignia in this.InformationService.Insignias)
-            {
-                if (insignia.IdUsuario != actual.Id || !insignia.EsDeIncumplimiento())
-                {
-                    continue;
-                }
-
-                var mensaje = ("Obtuviste la insignia " + insignia.ObtenerNombre() + ".").Replace(',', ' ');
-                if (this.YaExiste(actual.Id, TipoNotificacion.InsigniaIncumplimiento, mensaje))
-                {
-                    continue;
-                }
-
-                var aviso = new Notificacion(this.SiguienteId(creadas), actual.Id, ((int)TipoNotificacion.InsigniaIncumplimiento).ToString(CultureInfo.InvariantCulture), insignia.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
-                this.InformationService.Notificaciones.Add(aviso);
-                creadas.Add(aviso);
-            }
-
-            if (creadas.Count == 0)
-            {
-                return;
-            }
-
-            if (!this.InformationService.GuardarNotificaciones())
-            {
-                foreach (var aviso in creadas)
-                {
-                    this.InformationService.Notificaciones.Remove(aviso);
-                }
-            }
+            this.AsegurarAvisosDeInsignia(true, TipoNotificacion.InsigniaIncumplimiento);
         }
 
         /// <summary>
@@ -145,7 +76,7 @@ namespace FitCRController
                 return;
             }
 
-            var limite = DateTime.Today.AddDays(30);
+            var limite = DateTime.Today.AddDays(DiasDeAvisoDeRutina);
             var creadas = new List<Notificacion>();
             foreach (var rutina in this.InformationService.Rutinas)
             {
@@ -165,23 +96,10 @@ namespace FitCRController
                     continue;
                 }
 
-                var aviso = new Notificacion(this.SiguienteId(creadas), actual.Id, ((int)TipoNotificacion.RutinaPorVencer).ToString(CultureInfo.InvariantCulture), DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
-                this.InformationService.Notificaciones.Add(aviso);
-                creadas.Add(aviso);
+                this.AgregarAviso(creadas, actual.Id, TipoNotificacion.RutinaPorVencer, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
             }
 
-            if (creadas.Count == 0)
-            {
-                return;
-            }
-
-            if (!this.InformationService.GuardarNotificaciones())
-            {
-                foreach (var aviso in creadas)
-                {
-                    this.InformationService.Notificaciones.Remove(aviso);
-                }
-            }
+            this.Confirmar(creadas);
         }
 
         /// <summary>
@@ -195,18 +113,38 @@ namespace FitCRController
                 return;
             }
 
-            var mensaje = new VisitaController(this.InformationService).TextoDeDescanso();
-            if (mensaje == string.Empty || this.YaExiste(actual.Id, TipoNotificacion.DescansoSemanal, mensaje))
+            this.AsegurarAvisoDeDescansoDe(actual.Id);
+        }
+
+        /// <summary>
+        /// Guarda el aviso de descanso del usuario indicado si ya tiene 5 visitas en la semana.
+        /// </summary>
+        public void AsegurarAvisoDeDescansoDe(string idUsuario)
+        {
+            Usuario? usuario = null;
+            foreach (var persona in this.InformationService.Usuarios)
+            {
+                if (persona.Id == idUsuario && persona.Rol == Rol.Basico)
+                {
+                    usuario = persona;
+                    break;
+                }
+            }
+
+            if (usuario == null)
             {
                 return;
             }
 
-            var aviso = new Notificacion(this.SiguienteId(new List<Notificacion>()), actual.Id, ((int)TipoNotificacion.DescansoSemanal).ToString(CultureInfo.InvariantCulture), DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
-            this.InformationService.Notificaciones.Add(aviso);
-            if (!this.InformationService.GuardarNotificaciones())
+            var mensaje = new VisitaController(this.InformationService).TextoDeDescansoDe(usuario.Id);
+            if (mensaje == string.Empty || this.YaExiste(usuario.Id, TipoNotificacion.DescansoSemanal, mensaje))
             {
-                this.InformationService.Notificaciones.Remove(aviso);
+                return;
             }
+
+            var creadas = new List<Notificacion>();
+            this.AgregarAviso(creadas, usuario.Id, TipoNotificacion.DescansoSemanal, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
+            this.Confirmar(creadas);
         }
 
         /// <summary>
@@ -220,7 +158,7 @@ namespace FitCRController
                 return;
             }
 
-            var limite = DateTime.Today.AddDays(-30);
+            var limite = DateTime.Today.AddDays(-DiasSinMedicion);
             var creadas = new List<Notificacion>();
             foreach (var usuario in this.InformationService.Usuarios)
             {
@@ -247,23 +185,10 @@ namespace FitCRController
                     continue;
                 }
 
-                var aviso = new Notificacion(this.SiguienteId(creadas), actual.Id, ((int)TipoNotificacion.MedicionProxima).ToString(CultureInfo.InvariantCulture), DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
-                this.InformationService.Notificaciones.Add(aviso);
-                creadas.Add(aviso);
+                this.AgregarAviso(creadas, actual.Id, TipoNotificacion.MedicionProxima, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
             }
 
-            if (creadas.Count == 0)
-            {
-                return;
-            }
-
-            if (!this.InformationService.GuardarNotificaciones())
-            {
-                foreach (var aviso in creadas)
-                {
-                    this.InformationService.Notificaciones.Remove(aviso);
-                }
-            }
+            this.Confirmar(creadas);
         }
 
         private DateTime? UltimaMedicionDe(string idUsuario)
@@ -309,12 +234,9 @@ namespace FitCRController
                 return;
             }
 
-            var aviso = new Notificacion(this.SiguienteId(new List<Notificacion>()), rutina.IdUsuario, ((int)TipoNotificacion.RutinaNueva).ToString(CultureInfo.InvariantCulture), DateTime.Today.ToString("yyyy-MM-dd"), mensaje);
-            this.InformationService.Notificaciones.Add(aviso);
-            if (!this.InformationService.GuardarNotificaciones())
-            {
-                this.InformationService.Notificaciones.Remove(aviso);
-            }
+            var creadas = new List<Notificacion>();
+            this.AgregarAviso(creadas, rutina.IdUsuario, TipoNotificacion.RutinaNueva, DateTime.Today.ToString("yyyy-MM-dd"), mensaje);
+            this.Confirmar(creadas);
         }
 
         /// <summary>
@@ -329,37 +251,85 @@ namespace FitCRController
                 return;
             }
 
-            var fecha = this.ProximaFechaDeCobro(actual);
+            var fecha = ProximaFechaDeCobro(actual);
             var mensaje = ("Tu mensualidad de " + MensualidadController.MontoMensual.ToString("0", CultureInfo.InvariantCulture) + " colones se cobra el " + fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".").Replace(',', ' ');
             if (this.YaExiste(actual.Id, TipoNotificacion.MensualidadProxima, mensaje))
             {
                 return;
             }
 
-            var aviso = new Notificacion(this.SiguienteId(new List<Notificacion>()), actual.Id, ((int)TipoNotificacion.MensualidadProxima).ToString(CultureInfo.InvariantCulture), DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
-            this.InformationService.Notificaciones.Add(aviso);
-            if (!this.InformationService.GuardarNotificaciones())
-            {
-                this.InformationService.Notificaciones.Remove(aviso);
-            }
+            var creadas = new List<Notificacion>();
+            this.AgregarAviso(creadas, actual.Id, TipoNotificacion.MensualidadProxima, DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
+            this.Confirmar(creadas);
         }
 
-        private DateTime ProximaFechaDeCobro(Usuario usuario)
+        private static DateTime ProximaFechaDeCobro(Usuario usuario)
         {
-            var dia = usuario.DiaCobro;
-            if (dia < 1 || dia > 28)
-            {
-                dia = 1;
-            }
-
             var hoy = DateTime.Today;
-            var esteMes = new DateTime(hoy.Year, hoy.Month, dia);
+            var esteMes = usuario.FechaDeCobro(hoy.Year, hoy.Month);
             if (esteMes.Date >= hoy.Date)
             {
                 return esteMes;
             }
 
             return esteMes.AddMonths(1);
+        }
+
+        /// <summary>
+        /// Crea los avisos de insignia del tipo indicado. deIncumplimiento elige cuáles insignias entran.
+        /// </summary>
+        private void AsegurarAvisosDeInsignia(bool deIncumplimiento, TipoNotificacion tipo)
+        {
+            var actual = this.InformationService.UsuarioActual;
+            if (actual == null || actual.Rol != Rol.Basico)
+            {
+                return;
+            }
+
+            var creadas = new List<Notificacion>();
+            foreach (var insignia in this.InformationService.Insignias)
+            {
+                if (insignia.IdUsuario != actual.Id || insignia.EsDeIncumplimiento() != deIncumplimiento)
+                {
+                    continue;
+                }
+
+                var mensaje = ("Obtuviste la insignia " + insignia.ObtenerNombre() + ".").Replace(',', ' ');
+                if (this.YaExiste(actual.Id, tipo, mensaje))
+                {
+                    continue;
+                }
+
+                this.AgregarAviso(creadas, actual.Id, tipo, insignia.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), mensaje);
+            }
+
+            this.Confirmar(creadas);
+        }
+
+        private void AgregarAviso(List<Notificacion> recienCreadas, string idUsuario, TipoNotificacion tipo, string fecha, string mensaje)
+        {
+            var aviso = new Notificacion(this.SiguienteId(recienCreadas), idUsuario, ((int)tipo).ToString(CultureInfo.InvariantCulture), fecha, mensaje);
+            this.InformationService.Notificaciones.Add(aviso);
+            recienCreadas.Add(aviso);
+        }
+
+        /// <summary>
+        /// Guarda los avisos nuevos. Si la base no los acepta, los quita de la lista en memoria.
+        /// </summary>
+        private void Confirmar(List<Notificacion> creadas)
+        {
+            if (creadas.Count == 0)
+            {
+                return;
+            }
+
+            if (!this.InformationService.GuardarNotificaciones())
+            {
+                foreach (var aviso in creadas)
+                {
+                    this.InformationService.Notificaciones.Remove(aviso);
+                }
+            }
         }
 
         private bool YaExiste(string idUsuario, TipoNotificacion tipo, string mensaje)
