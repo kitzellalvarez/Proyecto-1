@@ -71,7 +71,8 @@ namespace FitCRControllerTest
             Assert.AreEqual("Completa la fecha, el peso y las repeticiones.", controlador.Mensaje);
             Assert.IsFalse(controlador.Registrar("1", "20-11-2026", "40", "8"));
             Assert.AreEqual("La fecha debe tener el formato aaaa-mm-dd.", controlador.Mensaje);
-            Assert.IsFalse(controlador.Registrar("1", "2026-12-05", "40", "8"));
+            var manana = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+            Assert.IsFalse(controlador.Registrar("1", manana, "40", "8"));
             Assert.AreEqual("La fecha no puede ser posterior a hoy.", controlador.Mensaje);
             Assert.IsFalse(controlador.Registrar("1", "2026-11-20", "0", "8"));
             Assert.AreEqual("El peso debe ser un número mayor que cero.", controlador.Mensaje);
