@@ -1,5 +1,6 @@
 @page "/visitas"
 @using System.Globalization
+@using FitCRModels.Enums
 @rendermode RenderMode.InteractiveServer
 @inject NavigationManager NavigationManager
 @inject InformationService InformationService
@@ -14,16 +15,34 @@
         <p>No hay una sesión activa.</p>
         <a href="/">Volver al ingreso</a>
     }
+    else if (this.InformationService.UsuarioActual.Rol != Rol.Administrador)
+    {
+        <p>Esta pantalla es del administrador.</p>
+        <button type="button" @onclick="Cerrar">Cerrar</button>
+    }
     else
     {
-        <label for="fecha">Fecha (aaaa-mm-dd)</label>
+        <label for="usuario">Usuario</label>
+        <select id="usuario" @onchange="ElegirUsuario">
+            <option value="">Selecciona un usuario</option>
+            @foreach (var usuario in this.Usuarios)
+            {
+                <option value="@usuario.Id" selected="@(usuario.Id == this.IdUsuario)">@usuario.Nombre @usuario.Apellidos</option>
+            }
+        </select>
+
+        <label for="fecha">Fecha</label>
         <input id="fecha" type="date" @bind="Fecha" @bind:event="oninput" />
 
         <button type="button" @onclick="Registrar">Registrar</button>
         <p class="@(this.Guardado ? "resultado" : "mensaje")">@this.Mensaje</p>
         <p class="@(this.PideDescanso ? "descanso" : "")">@this.TextoSemana</p>
 
-        @if (this.Fechas.Count == 0)
+        @if (this.IdUsuario == string.Empty)
+        {
+            <p>Selecciona un usuario para ver sus visitas.</p>
+        }
+        else if (this.Fechas.Count == 0)
         {
             <p>Todavía no hay visitas.</p>
         }
@@ -53,6 +72,10 @@
 @code {
     private VisitaController Controlador { get; set; } = null!;
 
+    private List<Usuario> Usuarios { get; set; } = new();
+
+    private string IdUsuario { get; set; } = string.Empty;
+
     private DateTime? Fecha { get; set; }
 
     private string Mensaje { get; set; } = string.Empty;
@@ -68,24 +91,47 @@
     protected override void OnInitialized()
     {
         this.Controlador = new VisitaController(this.InformationService);
+        this.Usuarios = new List<Usuario>();
+        foreach (var usuario in this.InformationService.Usuarios)
+        {
+            if (usuario.Rol == Rol.Basico)
+            {
+                this.Usuarios.Add(usuario);
+            }
+        }
+    }
+
+    private void ElegirUsuario(ChangeEventArgs evento)
+    {
+        this.IdUsuario = evento.Value?.ToString() ?? string.Empty;
+        this.Mensaje = string.Empty;
+        this.Guardado = false;
         this.Cargar();
     }
 
     private void Cargar()
     {
         this.Fechas = new List<string>();
-        foreach (var visita in this.Controlador.ObtenerDelUsuarioActual())
+        if (this.IdUsuario == string.Empty)
+        {
+            this.TextoSemana = string.Empty;
+            this.PideDescanso = false;
+            return;
+        }
+
+        foreach (var visita in this.Controlador.ObtenerDe(this.IdUsuario))
         {
             this.Fechas.Add(visita.Fecha.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         }
 
-        this.TextoSemana = this.Controlador.TextoDeLaSemana();
-        this.PideDescanso = this.Controlador.ContarSemanaActual() >= 5;
+        this.TextoSemana = this.Controlador.TextoDeLaSemanaDe(this.IdUsuario);
+        this.PideDescanso = this.TextoSemana.Contains("Conviene descansar", StringComparison.Ordinal);
     }
 
     private void Registrar()
     {
         this.Guardado = this.Controlador.Registrar(
+            this.IdUsuario,
             this.Fecha?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty);
         this.Mensaje = this.Controlador.Mensaje;
         if (this.Guardado)
