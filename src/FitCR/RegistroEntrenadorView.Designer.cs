@@ -56,7 +56,7 @@ namespace FitCR
             this.CrearEtiqueta(this.LblContrasena, "Contraseña", 264);
             this.CrearCaja(this.TxtContrasena, 284, 5);
             this.TxtContrasena.UseSystemPasswordChar = true;
-            this.CrearEtiqueta(this.LblFecha, "Fecha de nacimiento (aaaa-mm-dd)", 316);
+            this.CrearEtiqueta(this.LblFecha, "Fecha de nacimiento", 316);
             this.DtpFecha.Format = DateTimePickerFormat.Custom;
             this.DtpFecha.CustomFormat = "yyyy-MM-dd";
             this.DtpFecha.Location = new Point(24, 336);
