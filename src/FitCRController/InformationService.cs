@@ -107,171 +107,38 @@ namespace FitCRController
             this.FacturasHandler = facturasHandler;
             this.RutaFacturas = rutaFacturas;
             this.MensajeError = string.Empty;
+            this.Usuarios = this.Cargar(this.UsuariosHandler, rutaUsuarios);
+            this.Entrenadores = this.Cargar(this.EntrenadoresHandler, rutaEntrenadores);
+            this.Rutinas = this.Cargar(this.RutinasHandler, rutaRutinas);
+            this.Ejercicios = this.Cargar(this.EjerciciosHandler, rutaEjercicios);
+            this.Progresos = this.Cargar(this.ProgresosHandler, rutaProgresos);
+            this.Visitas = this.Cargar(this.VisitasHandler, rutaVisitas);
+            this.Mediciones = this.Cargar(this.MedicionesHandler, rutaMediciones);
+            this.Objetivos = this.Cargar(this.ObjetivosHandler, rutaObjetivos);
+            this.Insignias = this.Cargar(this.InsigniasHandler, rutaInsignias);
+            this.Clases = this.Cargar(this.ClasesHandler, rutaClases);
+            this.Notificaciones = this.Cargar(this.NotificacionesHandler, rutaNotificaciones);
+            this.Mensualidades = this.Cargar(this.MensualidadesHandler, rutaMensualidades);
+            this.Facturas = this.Cargar(this.FacturasHandler, rutaFacturas);
+        }
 
+        /// <summary>
+        /// Lee una lista. Si esa lectura falla, la lista queda vacía y se conserva el primer error.
+        /// </summary>
+        private List<T> Cargar<T>(IDataHandler<T> handler, string ruta)
+        {
             try
             {
-                this.Usuarios = this.UsuariosHandler.LoadData(rutaUsuarios);
+                return handler.LoadData(ruta);
             }
             catch (Exception ex)
             {
-                this.Usuarios = new List<Usuario>();
-                this.MensajeError = ex.Message;
-            }
-
-            try
-            {
-                this.Entrenadores = this.EntrenadoresHandler.LoadData(rutaEntrenadores);
-            }
-            catch (Exception ex)
-            {
-                this.Entrenadores = new List<Entrenador>();
                 if (this.MensajeError == string.Empty)
                 {
                     this.MensajeError = ex.Message;
                 }
-            }
 
-            try
-            {
-                this.Rutinas = this.RutinasHandler.LoadData(rutaRutinas);
-            }
-            catch (Exception ex)
-            {
-                this.Rutinas = new List<Rutina>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Ejercicios = this.EjerciciosHandler.LoadData(rutaEjercicios);
-            }
-            catch (Exception ex)
-            {
-                this.Ejercicios = new List<Ejercicio>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Progresos = this.ProgresosHandler.LoadData(rutaProgresos);
-            }
-            catch (Exception ex)
-            {
-                this.Progresos = new List<ProgresoEjercicio>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Visitas = this.VisitasHandler.LoadData(rutaVisitas);
-            }
-            catch (Exception ex)
-            {
-                this.Visitas = new List<VisitaGimnasio>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Mediciones = this.MedicionesHandler.LoadData(rutaMediciones);
-            }
-            catch (Exception ex)
-            {
-                this.Mediciones = new List<MedicionFisica>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Objetivos = this.ObjetivosHandler.LoadData(rutaObjetivos);
-            }
-            catch (Exception ex)
-            {
-                this.Objetivos = new List<Objetivo>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Insignias = this.InsigniasHandler.LoadData(rutaInsignias);
-            }
-            catch (Exception ex)
-            {
-                this.Insignias = new List<Insignia>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Clases = this.ClasesHandler.LoadData(rutaClases);
-            }
-            catch (Exception ex)
-            {
-                this.Clases = new List<ClaseGimnasio>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Notificaciones = this.NotificacionesHandler.LoadData(rutaNotificaciones);
-            }
-            catch (Exception ex)
-            {
-                this.Notificaciones = new List<Notificacion>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Mensualidades = this.MensualidadesHandler.LoadData(rutaMensualidades);
-            }
-            catch (Exception ex)
-            {
-                this.Mensualidades = new List<Mensualidad>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
-            }
-
-            try
-            {
-                this.Facturas = this.FacturasHandler.LoadData(rutaFacturas);
-            }
-            catch (Exception ex)
-            {
-                this.Facturas = new List<Factura>();
-                if (this.MensajeError == string.Empty)
-                {
-                    this.MensajeError = ex.Message;
-                }
+                return new List<T>();
             }
         }
 
