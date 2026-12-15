@@ -94,7 +94,7 @@ namespace FitCRController
             {
                 for (var j = i + 1; j < resultado.Count; j++)
                 {
-                    if (this.VaAntes(resultado[j], resultado[i]))
+                    if (VaAntes(resultado[j], resultado[i]))
                     {
                         var temporal = resultado[i];
                         resultado[i] = resultado[j];
@@ -111,7 +111,7 @@ namespace FitCRController
             return resultado;
         }
 
-        private bool VaAntes(Rutina primera, Rutina segunda)
+        private static bool VaAntes(Rutina primera, Rutina segunda)
         {
             if (primera.FechaInicio.Date != segunda.FechaInicio.Date)
             {
