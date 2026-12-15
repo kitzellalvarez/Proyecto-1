@@ -58,7 +58,7 @@ namespace FitCR
                 this.BtnNuevaRutina.Visible = false;
                 this.BtnClase.Visible = false;
                 this.BtnMiProgreso.Visible = false;
-                this.BtnVisita.Visible = false;
+                this.BtnVisita.Visible = true;
                 this.BtnMedicion.Visible = false;
                 this.BtnMeta.Visible = false;
                 this.BtnInsignias.Visible = false;
@@ -67,8 +67,9 @@ namespace FitCR
                 this.BtnMisRutinas.Visible = false;
                 this.BtnHistorialPeso.Visible = false;
                 this.BtnEstadisticas.Visible = false;
-                this.Colocar(this.BtnSalir, 24, 136, 320);
-                this.ClientSize = new Size(368, 190);
+                this.Colocar(this.BtnVisita, 24, 136, 320);
+                this.Colocar(this.BtnSalir, 24, 176, 320);
+                this.ClientSize = new Size(368, 230);
                 return;
             }
 
@@ -81,7 +82,7 @@ namespace FitCR
             this.BtnNuevaRutina.Visible = esPersonal;
             this.BtnClase.Visible = esEntrenador && !esPersonal;
             this.BtnMiProgreso.Visible = !esEntrenador;
-            this.BtnVisita.Visible = !esEntrenador;
+            this.BtnVisita.Visible = false;
             this.BtnMedicion.Visible = !esEntrenador;
             this.BtnMeta.Visible = !esEntrenador;
             this.BtnInsignias.Visible = !esEntrenador;
@@ -104,15 +105,14 @@ namespace FitCR
             this.Colocar(this.BtnPerfil, 24, 136, 200);
             this.Colocar(this.BtnEntrenadores, 236, 136, 200);
             this.Colocar(this.BtnMiProgreso, 24, 176, 200);
-            this.Colocar(this.BtnVisita, 236, 176, 200);
-            this.Colocar(this.BtnMedicion, 24, 216, 200);
-            this.Colocar(this.BtnMeta, 236, 216, 200);
-            this.Colocar(this.BtnInsignias, 24, 256, 200);
-            this.Colocar(this.BtnConsultaClases, 236, 256, 200);
-            this.Colocar(this.BtnAvisos, 24, 296, 200);
-            this.Colocar(this.BtnMisRutinas, 236, 296, 200);
-            this.Colocar(this.BtnHistorialPeso, 24, 336, 200);
-            this.Colocar(this.BtnEstadisticas, 236, 336, 200);
+            this.Colocar(this.BtnMedicion, 236, 176, 200);
+            this.Colocar(this.BtnMeta, 24, 216, 200);
+            this.Colocar(this.BtnInsignias, 236, 216, 200);
+            this.Colocar(this.BtnConsultaClases, 24, 256, 200);
+            this.Colocar(this.BtnAvisos, 236, 256, 200);
+            this.Colocar(this.BtnMisRutinas, 24, 296, 200);
+            this.Colocar(this.BtnHistorialPeso, 236, 296, 200);
+            this.Colocar(this.BtnEstadisticas, 24, 336, 412);
             this.Colocar(this.BtnSalir, 24, 376, 412);
             this.ClientSize = new Size(460, 430);
         }
