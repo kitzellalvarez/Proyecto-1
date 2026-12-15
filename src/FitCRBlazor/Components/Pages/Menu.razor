@@ -26,6 +26,7 @@
             {
                 <button type="button" @onclick="AbrirMensualidades">Mensualidades</button>
                 <button type="button" @onclick="AbrirUsuarios">Usuarios</button>
+                <button type="button" @onclick="AbrirVisitas">Registrar visita</button>
             }
             else if (this.EsPersonal)
             {
@@ -46,7 +47,6 @@
                 <button type="button" @onclick="AbrirPerfil">Mi perfil</button>
                 <button type="button" @onclick="AbrirEntrenadores">Entrenadores</button>
                 <button type="button" @onclick="AbrirProgreso">Mi progreso</button>
-                <button type="button" @onclick="AbrirVisitas">Registrar visita</button>
                 <button type="button" @onclick="AbrirMediciones">Registrar medición</button>
                 <button type="button" @onclick="AbrirMetas">Registrar meta</button>
                 <button type="button" @onclick="AbrirInsignias">Mis insignias</button>
@@ -55,8 +55,12 @@
                 <button type="button" @onclick="AbrirRutinas">Mis rutinas</button>
                 <button type="button" @onclick="AbrirHistorial">Historial de peso</button>
                 <button type="button" @onclick="AbrirEstadisticas">Estadísticas</button>
+                <button type="button" @onclick="Salir">Salir</button>
             }
-            <button type="button" class="ancho" @onclick="Salir">Salir</button>
+            @if (this.EsAdministrador || this.EsEntrenador)
+            {
+                <button type="button" class="ancho" @onclick="Salir">Salir</button>
+            }
         </div>
     }
 </main>
