@@ -38,7 +38,7 @@ namespace FitCR
             this.LblFecha.AutoSize = true;
             this.LblFecha.Location = new Point(24, 58);
             this.LblFecha.Name = "LblFecha";
-            this.LblFecha.Text = "Fecha (aaaa-mm-dd)";
+            this.LblFecha.Text = "Fecha";
 
             this.DtpFecha.Format = DateTimePickerFormat.Custom;
             this.DtpFecha.CustomFormat = "yyyy-MM-dd";
