@@ -102,35 +102,13 @@ namespace FitCRController
         /// </summary>
         public List<string> OtorgarPocasVisitas()
         {
-            var nuevas = new List<string>();
-            var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual.Rol != Rol.Basico)
+            var actual = this.UsuarioBasicoActual();
+            if (actual == null || !this.EstaEntreLosDeMenosVisitas(actual.Id) || this.YaTiene(actual.Id, TipoInsignia.PocasVisitas))
             {
-                return nuevas;
+                return new List<string>();
             }
 
-            if (!this.EstaEntreLosDeMenosVisitas(actual.Id) || this.YaTiene(actual.Id, TipoInsignia.PocasVisitas))
-            {
-                return nuevas;
-            }
-
-            var creadas = new List<Insignia>();
-            var insignia = new Insignia(
-                this.SiguienteId(creadas),
-                actual.Id,
-                ((int)TipoInsignia.PocasVisitas).ToString(CultureInfo.InvariantCulture),
-                DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            this.InformationService.Insignias.Add(insignia);
-            creadas.Add(insignia);
-
-            if (!this.InformationService.GuardarInsignias())
-            {
-                this.InformationService.Insignias.Remove(insignia);
-                return nuevas;
-            }
-
-            nuevas.Add(insignia.ObtenerNombre());
-            return nuevas;
+            return this.GuardarInsigniaNueva(actual, TipoInsignia.PocasVisitas);
         }
 
         /// <summary>
@@ -138,35 +116,13 @@ namespace FitCRController
         /// </summary>
         public List<string> OtorgarSinProgreso()
         {
-            var nuevas = new List<string>();
-            var actual = this.InformationService.UsuarioActual;
-            if (actual == null || actual.Rol != Rol.Basico)
+            var actual = this.UsuarioBasicoActual();
+            if (actual == null || this.TieneProgreso(actual.Id) || this.YaTiene(actual.Id, TipoInsignia.SinProgreso))
             {
-                return nuevas;
+                return new List<string>();
             }
 
-            if (this.TieneProgreso(actual.Id) || this.YaTiene(actual.Id, TipoInsignia.SinProgreso))
-            {
-                return nuevas;
-            }
-
-            var creadas = new List<Insignia>();
-            var insignia = new Insignia(
-                this.SiguienteId(creadas),
-                actual.Id,
-                ((int)TipoInsignia.SinProgreso).ToString(CultureInfo.InvariantCulture),
-                DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            this.InformationService.Insignias.Add(insignia);
-            creadas.Add(insignia);
-
-            if (!this.InformationService.GuardarInsignias())
-            {
-                this.InformationService.Insignias.Remove(insignia);
-                return nuevas;
-            }
-
-            nuevas.Add(insignia.ObtenerNombre());
-            return nuevas;
+            return this.GuardarInsigniaNueva(actual, TipoInsignia.SinProgreso);
         }
 
         /// <summary>
@@ -174,23 +130,34 @@ namespace FitCRController
         /// </summary>
         public List<string> OtorgarMetasIncumplidas()
         {
-            var nuevas = new List<string>();
+            var actual = this.UsuarioBasicoActual();
+            if (actual == null || !this.TieneMetaVencidaSinCumplir() || this.YaTiene(actual.Id, TipoInsignia.MetaIncumplida))
+            {
+                return new List<string>();
+            }
+
+            return this.GuardarInsigniaNueva(actual, TipoInsignia.MetaIncumplida);
+        }
+
+        private Usuario? UsuarioBasicoActual()
+        {
             var actual = this.InformationService.UsuarioActual;
             if (actual == null || actual.Rol != Rol.Basico)
             {
-                return nuevas;
+                return null;
             }
 
-            if (!this.TieneMetaVencidaSinCumplir() || this.YaTiene(actual.Id, TipoInsignia.MetaIncumplida))
-            {
-                return nuevas;
-            }
+            return actual;
+        }
 
+        private List<string> GuardarInsigniaNueva(Usuario actual, TipoInsignia tipo)
+        {
+            var nuevas = new List<string>();
             var creadas = new List<Insignia>();
             var insignia = new Insignia(
                 this.SiguienteId(creadas),
                 actual.Id,
-                ((int)TipoInsignia.MetaIncumplida).ToString(CultureInfo.InvariantCulture),
+                ((int)tipo).ToString(CultureInfo.InvariantCulture),
                 DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             this.InformationService.Insignias.Add(insignia);
             creadas.Add(insignia);
